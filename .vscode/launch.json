@@ -5,7 +5,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "command": "yarn workspace @wechatsync/drivers build ; yarn workspace web-extension build",
+      "command": "yarn workspace web-extension prebuilt ; yarn workspace web-extension build",
       "name": "build extension",
       "request": "launch",
       "type": "node-terminal"

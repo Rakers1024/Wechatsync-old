@@ -1,4 +1,3 @@
-
 export default class ToutiaoAdapter {
   constructor() {
     // this.skipReadImage = true
@@ -46,7 +45,8 @@ export default class ToutiaoAdapter {
     await $.get('https://mp.toutiao.com/profile_v3/graphic/publish')
     var res = await $.ajax({
       // url:'https://mp.toutiao.com/core/article/edit_article_post/?source=mp&type=article',
-      url: 'https://mp.toutiao.com/mp/agw/article/publish?source=mp&type=article',
+      url:
+        'https://mp.toutiao.com/mp/agw/article/publish?source=mp&type=article',
       type: 'POST',
       dataType: 'JSON',
       data: {
@@ -102,13 +102,14 @@ export default class ToutiaoAdapter {
 
   async uploadFile(file) {
     var src = file.src
-    var uploadUrl = 'https://mp.toutiao.com/mp/agw/article_material/photo/upload_picture?type=ueditor&pgc_watermark=1&action=uploadimage&encode=utf-8'
+    var uploadUrl =
+      'https://mp.toutiao.com/mp/agw/article_material/photo/upload_picture?type=ueditor&pgc_watermark=1&action=uploadimage&encode=utf-8'
     // var blob = new Blob([file.bits], {
     //   type: file.type
     // });
     var file = new File([file.bits], 'temp', {
-      type: file.type
-    });
+      type: file.type,
+    })
     var formdata = new FormData()
     formdata.append('upfile', file)
     var res = await axios({
@@ -123,14 +124,14 @@ export default class ToutiaoAdapter {
     }
     // http only
     console.log('uploadFile', res)
-    return [{
-      id: res.data.original,
-      object_key: res.data.original,
-      url: res.data.url,
-      images: [
-        res.data
-      ]
-    }]
+    return [
+      {
+        id: res.data.original,
+        object_key: res.data.original,
+        url: res.data.url,
+        images: [res.data],
+      },
+    ]
   }
 
   async preEditPost(post) {
@@ -148,7 +149,7 @@ export default class ToutiaoAdapter {
       const pre = pres.eq(mindex)
       try {
         pre.after(pre.html()).remove()
-      } catch (e) { }
+      } catch (e) {}
     }
 
     var pres = doc.find('iframe')
@@ -156,7 +157,7 @@ export default class ToutiaoAdapter {
       const pre = pres.eq(mindex)
       try {
         pre.remove()
-      } catch (e) { }
+      } catch (e) {}
     }
 
     try {
@@ -172,9 +173,11 @@ export default class ToutiaoAdapter {
       const qqm = doc.find('qqmusic')
       qqm.next().remove()
       qqm.remove()
-    } catch (e) { }
+    } catch (e) {}
 
-    post.content = $('<div>').append(doc.clone()).html()
+    post.content = $('<div>')
+      .append(doc.clone())
+      .html()
     console.log('post', post)
   }
 
@@ -182,4 +185,13 @@ export default class ToutiaoAdapter {
     img.attr('web_uri', source.images[0].origin_web_uri)
   }
   //   <img class="" src="http://p2.pstatp.com/large/pgc-image/bc0a9fc8e595453083d85deb947c3d6e" data-ic="false" data-ic-uri="" data-height="1333" data-width="1000" image_type="1" web_uri="pgc-image/bc0a9fc8e595453083d85deb947c3d6e" img_width="1000" img_height="1333"></img>
+  addPromotion(post) {
+    var sharcode = `
+    <blockquote>
+    <br>版权声明：本文为「<a href="https://chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+    <br>原文链接：<a href="${post.url}" class="external" target="_blank">${post.url}</a>
+    </blockquote>
+    `
+    post.content = post.content.trim() + `${sharcode}`
+  }
 }
