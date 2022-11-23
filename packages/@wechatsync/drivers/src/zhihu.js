@@ -115,8 +115,8 @@ export default class ZhiHuAdapter {
   untiImageDone(image_id) {
     return new Promise(function(resolve, reject) {
       function waitToNext() {
-        console.log('untiImageDone', image_id);
-        (async () => {
+        console.log('untiImageDone', image_id)
+        ;(async () => {
           var imgDetail = await $.ajax({
             url: 'https://api.zhihu.com/images/' + image_id,
             type: 'GET',
@@ -201,7 +201,7 @@ export default class ZhiHuAdapter {
 
     if (file.type === 'image/gif') {
       // add extension for gif
-      upload_file.object_key = upload_file.object_key + '.gif';
+      upload_file.object_key = upload_file.object_key + '.gif'
     }
     return [
       {
@@ -255,14 +255,14 @@ export default class ZhiHuAdapter {
       }
     }
 
-    var processEmptyLine = function (idx, el) {
+    var processEmptyLine = function(idx, el) {
       var $obj = $(this)
       var originalText = $obj.text()
       var img = $obj.find('img')
       var brs = $obj.find('br')
       if (originalText == '') {
-        ;(function () {
-          if (img.length){
+        ;(function() {
+          if (img.length) {
             console.log('has img skip')
             return
           }
@@ -273,7 +273,7 @@ export default class ZhiHuAdapter {
           $obj.remove()
         })()
       } else {
-        if(originalText.trim() == '') {
+        if (originalText.trim() == '') {
           console.log('processEmptyLine', $obj)
           $obj.remove()
         }
@@ -310,18 +310,18 @@ export default class ZhiHuAdapter {
           if (theFontSize > 15 && align == 'center') {
             // var newTag = $('<h2></h2>').append($obj.html())
             // $obj.after(newTag).remove()
-            isHead = true;
+            isHead = true
           }
         }
       }
       if (isHead) {
-        var NewElement = $("<h2 />");
+        var NewElement = $('<h2 />')
         // $.each(this.attributes, function(i, attrib){
         //   $(NewElement).attr(attrib.name, attrib.value);
         // });
-        $(this).replaceWith(function () {
-          return $(NewElement).append($obj.text());
-        });
+        $(this).replaceWith(function() {
+          return $(NewElement).append($obj.text())
+        })
       }
     }
     // doc.find('[data-role="outer"]').children()
@@ -329,15 +329,15 @@ export default class ZhiHuAdapter {
 
     // remove empty break line
     doc.find('section').each(function() {
-      var NewElement = $("<div />");
-      $.each(this.attributes, function(i, attrib){
-        $(NewElement).attr(attrib.name, attrib.value);
-      });
+      var NewElement = $('<div />')
+      $.each(this.attributes, function(i, attrib) {
+        $(NewElement).attr(attrib.name, attrib.value)
+      })
       // Replace the current element with the new one and carry over the contents
-      $(this).replaceWith(function () {
-        return $(NewElement).append($(this).contents());
-      });
-    });
+      $(this).replaceWith(function() {
+        return $(NewElement).append($(this).contents())
+      })
+    })
 
     doc.find('p').each(processEmptyLine)
     // doc.find('section').each(processEmptyLine)
@@ -346,7 +346,7 @@ export default class ZhiHuAdapter {
     // doc.find('[powered-by]').each(removeIfEmpty)
     // doc.find('[data-role="paragraph"]').each(highlightTitle)
 
-    var processBr = function (idx, el) {
+    var processBr = function(idx, el) {
       var $obj = $(this)
       if (!$obj.next().length) {
         $obj.remove()
@@ -377,7 +377,7 @@ export default class ZhiHuAdapter {
   }
 
   addPromotion(post) {
-    var sharcode = `<blockquote><p>本文使用 <a href="https://zhuanlan.zhihu.com/p/358098152" class="internal">文章同步助手</a> 同步</p></blockquote>`
+    var sharcode = `<blockquote><p>本文转发至 <a href="https://chengzz.com" class="internal">诚哥博客</a></p></blockquote>`
     post.content = post.content.trim() + `${sharcode}`
   }
 }
