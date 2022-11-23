@@ -1,4 +1,3 @@
-
 function getCookie(name, cookieStr) {
   let arr,
     reg = new RegExp('(^| )' + name + '=([^;]*)(;|$)')
@@ -25,23 +24,25 @@ function parseTokenAndToHeaders(details, cookieKey, headerKey) {
   }
 }
 
-
 export default class CnblogAdapter {
   constructor() {
     this.name = 'cnblog'
     //
     this.skipReadImage = true
-    modifyRequestHeaders('i.cnblogs.com/', {
-    	Origin: 'https://i.cnblogs.com',
-      Referer: 'https://i.cnblogs.com/'
-    }, [
-    	'*://i.cnblogs.com/*',
-    ], function(details) {
-			// parse token from cookie inject to headers
-      if (details.url.indexOf('i.cnblogs.com/api') > -1) {
-        parseTokenAndToHeaders(details, 'XSRF-TOKEN', 'x-xsrf-token')
+    modifyRequestHeaders(
+      'i.cnblogs.com/',
+      {
+        Origin: 'https://i.cnblogs.com',
+        Referer: 'https://i.cnblogs.com/',
+      },
+      ['*://i.cnblogs.com/*'],
+      function(details) {
+        // parse token from cookie inject to headers
+        if (details.url.indexOf('i.cnblogs.com/api') > -1) {
+          parseTokenAndToHeaders(details, 'XSRF-TOKEN', 'x-xsrf-token')
+        }
       }
-    })
+    )
   }
 
   async getMetaData() {
@@ -71,59 +72,58 @@ export default class CnblogAdapter {
     return [
       {
         url: file.src,
-      }
+      },
     ]
   }
 
   async addPost(post) {
-    if(!post.markdown) {
+    if (!post.markdown) {
       var turndownService = new turndown()
       turndownService.use(tools.turndownExt)
-    	var markdown = turndownService.turndown(post.post_content)
-    	console.log(markdown);
-    	post.markdown = markdown
+      var markdown = turndownService.turndown(post.post_content)
+      console.log(markdown)
+      post.markdown = markdown
     }
     var postId = null
     try {
       var res = await axios.post('https://i.cnblogs.com/api/posts', {
-          "id": null,
-          "postType": 2,
-          "accessPermission": 0,
-          "title": post.post_title,
-          "url": null,
-          "postBody": post.markdown,
-          "categoryIds": null,
-          "inSiteCandidate": false,
-          "inSiteHome": false,
-          "siteCategoryId": null,
-          "blogTeamIds": null,
-          "isPublished": false,
-          "displayOnHomePage": false,
-          "isAllowComments": true,
-          "includeInMainSyndication": true,
-          "isPinned": false,
-          "isOnlyForRegisterUser": false,
-          "isUpdateDateAdded": false,
-          "entryName": null,
-          "description": null,
-          "tags": null,
-          "password": null,
-          "datePublished": new Date().toISOString(),
-          "isMarkdown": true,
-          "isDraft": true,
-          "autoDesc": null,
-          "changePostType": false,
-          "blogId": 0,
-          "author": null,
-          "removeScript": false,
-          "clientInfo": null,
-          "changeCreatedTime": false,
-          "canChangeCreatedTime": false
-        })
+        id: null,
+        postType: 2,
+        accessPermission: 0,
+        title: post.post_title,
+        url: null,
+        postBody: post.markdown,
+        categoryIds: null,
+        inSiteCandidate: false,
+        inSiteHome: false,
+        siteCategoryId: null,
+        blogTeamIds: null,
+        isPublished: false,
+        displayOnHomePage: false,
+        isAllowComments: true,
+        includeInMainSyndication: true,
+        isPinned: false,
+        isOnlyForRegisterUser: false,
+        isUpdateDateAdded: false,
+        entryName: null,
+        description: null,
+        tags: null,
+        password: null,
+        datePublished: new Date().toISOString(),
+        isMarkdown: true,
+        isDraft: true,
+        autoDesc: null,
+        changePostType: false,
+        blogId: 0,
+        author: null,
+        removeScript: false,
+        clientInfo: null,
+        changeCreatedTime: false,
+        canChangeCreatedTime: false,
+      })
       console.log('CNBLOG addPost', res)
       postId = res.data.id
-    } catch (e) {
-    }
+    } catch (e) {}
 
     return {
       status: 'success',
@@ -135,8 +135,7 @@ export default class CnblogAdapter {
     return {
       status: 'success',
       post_id: post_id,
-      draftLink:
-        'https://i.cnblogs.com/articles/edit;postId=' + post_id,
+      draftLink: 'https://i.cnblogs.com/articles/edit;postId=' + post_id,
     }
   }
 
@@ -162,5 +161,14 @@ export default class CnblogAdapter {
       console.log('preEdit.error', e)
     }
   }
-}
 
+  addPromotion(post) {
+    var sharcode = `
+    <blockquote>
+    <br>版权声明：本文为「<a href="https://chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+    <br>原文链接：<a href="${post.url}" class="external" target="_blank">${post.url}</a>
+    </blockquote>
+    `
+    post.content = post.content.trim() + `${sharcode}`
+  }
+}

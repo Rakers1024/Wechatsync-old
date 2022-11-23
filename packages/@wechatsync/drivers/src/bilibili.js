@@ -164,7 +164,12 @@ export default class BilibiliAdapter {
   }
 
   addPromotion(post) {
-    var sharcode = `<blockquote><p>本文转发至 <a href="https://chengzz.com" class="internal">诚哥博客</a></p></blockquote>`
+    var sharcode = `
+    <blockquote>
+    <br>版权声明：本文为「<a href="https://chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+    <br>原文链接：<a href="${post.url}" class="external" target="_blank">${post.url}</a>
+    </blockquote>
+    `
     post.content = post.content.trim() + `${sharcode}`
   }
   //   <img class="" src="http://p2.pstatp.com/large/pgc-image/bc0a9fc8e595453083d85deb947c3d6e" data-ic="false" data-ic-uri="" data-height="1333" data-width="1000" image_type="1" web_uri="pgc-image/bc0a9fc8e595453083d85deb947c3d6e" img_width="1000" img_height="1333"></img>

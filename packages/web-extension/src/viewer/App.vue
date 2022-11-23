@@ -405,6 +405,7 @@ export default {
           }
         }
         post.desc = self.pageData.description
+        post.url = self.pageData.url
         console.log(post)
         return post
       }
