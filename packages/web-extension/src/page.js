@@ -111,24 +111,14 @@ display: none;">
     showArticle()
   })
 
-  const tempDocStr = new Array(200).join('诚哥博客')
-
-  function getDocNode() {
+  function getReadabilityObj() {
     const doc = document.cloneNode(true)
-    doc.body.innerHTML = $('.single-warp')[0].innerHTML
 
-    //插入零时
-    const contentstart = doc.querySelector('#contentstart')
-    const tempDoc = document.createElement('div')
-    tempDoc.id = 'tempDoc'
-    tempDoc.innerHTML = tempDocStr
-    contentstart.appendChild(tempDoc)
-
-    //删除.single-cop
-    const singleCop = doc.querySelector('.single-cop')
-    if (singleCop) {
-      singleCop.remove()
-    }
+    // //删除.single-cop
+    // const singleCop = doc.querySelector('.single-cop')
+    // if (singleCop) {
+    //   singleCop.remove()
+    // }
     //删除.ceo-single-tags
     const ceoSingleTags = doc.querySelector('.ceo-single-tags')
     if (ceoSingleTags) {
@@ -137,17 +127,24 @@ display: none;">
     //删除toolbars
     const toolbars = doc.querySelectorAll('.code-toolbar .toolbar')
     for (let toolbar of toolbars) toolbar.remove()
-
     console.log(doc)
-    return doc
+
+    return new Readability(doc, {
+      // debug: true,
+      serializer: doc => {
+        console.log('serializer', doc)
+
+        const readabilityPage1 = doc.querySelector('#readability-page-1')
+        const contentstart = doc.querySelector('#contentstart')
+        readabilityPage1.innerHTML = contentstart.innerHTML
+        return doc.innerHTML
+      },
+    }).parse()
   }
 
   function adoptableArticle() {
     try {
-      var $reader = new Readability(getDocNode(), {
-        debug: true,
-      }).parse()
-      $reader.content = $reader.content.replace(tempDocStr, '')
+      var $reader = getReadabilityObj()
       console.log('adoptableArticle', $reader)
     } catch (e) {
       console.log('Readability.error', e)
@@ -235,10 +232,10 @@ display: none;">
     // var av = ReaderArticleFinderJS.isReaderModeAvailable();
     var arcArticle = null
     try {
-      arcArticle = new Readability(getDocNode()).parse()
-      arcArticle.content = arcArticle.content.replace(tempDocStr, '')
+      arcArticle = getReadabilityObj()
+      console.log('adoptableArticle2', arcArticle)
       // arcArticle = true;
-      console.log('adoptableArticle23', arcArticle)
+      console.log('adoptableArticle2', arcArticle)
     } catch (e) {
       console.log('Readability.error', e)
     }
