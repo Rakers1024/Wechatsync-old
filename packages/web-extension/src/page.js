@@ -111,9 +111,19 @@ display: none;">
     showArticle()
   })
 
+  const tempDocStr = new Array(200).join('诚哥博客')
+
   function getDocNode() {
     const doc = document.cloneNode(true)
     doc.body.innerHTML = $('.single-warp')[0].innerHTML
+
+    //插入零时
+    const contentstart = doc.querySelector('#contentstart')
+    const tempDoc = document.createElement('div')
+    tempDoc.id = 'tempDoc'
+    tempDoc.innerHTML = tempDocStr
+    contentstart.appendChild(tempDoc)
+
     //删除.single-cop
     const singleCop = doc.querySelector('.single-cop')
     if (singleCop) {
@@ -134,7 +144,10 @@ display: none;">
 
   function adoptableArticle() {
     try {
-      var $reader = new Readability(getDocNode()).parse()
+      var $reader = new Readability(getDocNode(), {
+        debug: true,
+      }).parse()
+      $reader.content = $reader.content.replace(tempDocStr, '')
       console.log('adoptableArticle', $reader)
     } catch (e) {
       console.log('Readability.error', e)
@@ -223,6 +236,7 @@ display: none;">
     var arcArticle = null
     try {
       arcArticle = new Readability(getDocNode()).parse()
+      arcArticle.content = arcArticle.content.replace(tempDocStr, '')
       // arcArticle = true;
       console.log('adoptableArticle23', arcArticle)
     } catch (e) {
