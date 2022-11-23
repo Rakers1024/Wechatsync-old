@@ -13,11 +13,6 @@
     "prepare": "husky install",
     "proxy": "git config --local user.name Rakers1024 && git config --local http.proxy http://127.0.0.1:7890 && git config --local https.proxy http://127.0.0.1:7890"
   },
-  "husky": {
-    "hooks": {
-      "pre-commit": "proxyx"
-    }
-  },
   "config": {
     "commitizen": {
       "path": "node_modules/cz-customizable"
