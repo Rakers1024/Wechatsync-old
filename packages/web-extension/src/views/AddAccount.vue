@@ -106,28 +106,28 @@ export default {
       wpPwd: '',
       checking: false,
       drivers: [
-        {
-          type: 'wordpress',
-          icon: '/images/wordpress.ico',
-          name: '添加Wordpress账号',
-        },
-        {
-          type: 'typecho',
-          icon: '/images/typecho.ico',
-          name: '添加typecho账号',
-        },
-        {
-          type: 'weixin',
-          home: 'https://mp.weixin.qq.com',
-          name: '微信',
-          icon: 'https://mp.weixin.qq.com/favicon.ico',
-        },
-        {
-          type: 'weibo',
-          home: 'https://card.weibo.com/article/v3/editor',
-          icon: 'https://weibo.com/favicon.ico',
-          name: '微博',
-        },
+        // {
+        //   type: 'wordpress',
+        //   icon: '/images/wordpress.ico',
+        //   name: '添加Wordpress账号',
+        // },
+        // {
+        //   type: 'typecho',
+        //   icon: '/images/typecho.ico',
+        //   name: '添加typecho账号',
+        // },
+        // {
+        //   type: 'weixin',
+        //   home: 'https://mp.weixin.qq.com',
+        //   name: '微信',
+        //   icon: 'https://mp.weixin.qq.com/favicon.ico',
+        // },
+        // {
+        //   type: 'weibo',
+        //   home: 'https://card.weibo.com/article/v3/editor',
+        //   icon: 'https://weibo.com/favicon.ico',
+        //   name: '微博',
+        // },
         {
           type: 'zhihu',
           home: 'https://www.zhihu.com/settings/account',
@@ -154,18 +154,18 @@ export default {
           icon: 'https://juejin.cn/favicon.ico',
           name: '掘金',
         },
-        {
-          type: 'csdn',
-          home: 'https://i.csdn.net',
-          icon: 'https://csdnimg.cn/public/favicon.ico',
-          name: 'CSDN',
-        },
-        {
-          type: 'segmentfault',
-          home: 'https://segmentfault.com/user/draft',
-          icon: '/images/sf.jpg',
-          name: 'Segmentfault',
-        },
+        // {
+        //   type: 'csdn',
+        //   home: 'https://i.csdn.net',
+        //   icon: 'https://csdnimg.cn/public/favicon.ico',
+        //   name: 'CSDN',
+        // },
+        // {
+        //   type: 'segmentfault',
+        //   home: 'https://segmentfault.com/user/draft',
+        //   icon: '/images/sf.jpg',
+        //   name: 'Segmentfault',
+        // },
         {
           type: 'cnblog',
           home: 'https://i.cnblogs.com/EditArticles.aspx?IsDraft=1',
