@@ -82,7 +82,14 @@ export default class JianShuAdapter {
     }
 
     if (post.post_content) {
-      requestData.content = post.post_content
+      let content = post.markdownArticle.trim()
+      post.post_images.forEach(item => {
+        content = content.replace(item.old, item.new)
+      })
+      requestData.content = content
+
+      // requestData.content = post.post_content
+      console.log('requestData', requestData)
     }
 
     if (post_id) {
@@ -189,6 +196,7 @@ export default class JianShuAdapter {
   }
 
   async preEditPost(post) {
+    // 内容预处理：预处理平台无法兼容的文本内容
     var div = $('<div>')
     $('body').append(div)
     div.html(post.content)
@@ -270,6 +278,8 @@ export default class JianShuAdapter {
         ? tempDoc.children('div').html()
         : tempDoc.html()
     // div.remove();
+
+    // post.content = post.markdownArticle.trim()
   }
 
   addPromotion(post) {

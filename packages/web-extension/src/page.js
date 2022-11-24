@@ -193,6 +193,7 @@ display: none;">
 
     var pageData = {
       article: $article[0].outerHTML,
+      markdownArticle: $('#hide_markdown_content')?.text() || '',
       url: window.location.href,
       leadingImage: getImageUrl(ReaderArticleFinderJS.leadingImage),
       mainImage: getImageUrl(ReaderArticleFinderJS.mainImageNode()),
@@ -262,6 +263,7 @@ display: none;">
         var $dom = $($article.content)
         var thePageData = {
           article: $article.content,
+          markdownArticle: $('#hide_markdown_content')?.text() || '',
           url: window.location.href,
           leadingImage: $dom
             .find('img')
@@ -298,6 +300,7 @@ display: none;">
         function allocate() {
           var thePageData = {
             article: artitleDoms[0].outerHTML,
+            markdownArticle: $('#hide_markdown_content')?.text() || '',
             url: window.location.href,
             leadingImage: artitleDoms.find('img').attr('src'),
             mainImage: artitleDoms.find('img').attr('src'),

@@ -1,4 +1,4 @@
-require("./drivers/driverCodePack");
+require('./drivers/driverCodePack')
 import Store from './db/store'
 import { upImage } from './util/image'
 
@@ -16,7 +16,6 @@ window.currentDriver = localDriver
 
 // index by tabId
 var logWatchers = {}
-
 
 var rawLogFun = console.log
 var _isInjected = false
@@ -43,12 +42,12 @@ async function isDisableAddPromotion() {
 function brodcastToWatcher(args) {
   var tabIds = Object.keys(logWatchers)
   for (let index = 0; index < tabIds.length; index++) {
-    const logWatcher = logWatchers[tabIds[index]];
+    const logWatcher = logWatchers[tabIds[index]]
     // console.log('brodcastToWatcher', logWatcher, args)
     chrome.tabs.sendMessage(
       logWatcher.tab.id,
       { method: 'consoleLog', args: args },
-      function (response) {}
+      function(response) {}
     )
   }
 }
@@ -113,11 +112,7 @@ async function loadDriver() {
   afterDriver()
 }
 
-
-
 var publicAccounts = []
-
-
 
 var db = new Store()
 window.db = db
@@ -160,101 +155,101 @@ class Syner {
       insepectURLs = insepectURLs.concat(window.driverMeta.inspectUrls)
     }
 
-      chrome.webRequest.onBeforeSendHeaders.addListener(
-        function(details) {
-          console.log('details.requestHeaders', details, details.url)
-          // WEIBO API
-          try {
-            var modifRules = [
-              {
-                prefix: 'mp.weixin.qq.com/cgi-bin',
-                origin: 'https://mp.weixin.qq.com',
-                referer: 'https://mp.weixin.qq.com/cgi-bin/appmsg',
-              },
-              {
-                prefix: 'mp.toutiao.com/mp',
-                origin: 'https://mp.toutiao.com',
-                referer: 'https://mp.toutiao.com/profile_v4/graphic/publish',
-              },
-            ]
+    chrome.webRequest.onBeforeSendHeaders.addListener(
+      function(details) {
+        console.log('details.requestHeaders', details, details.url)
+        // WEIBO API
+        try {
+          var modifRules = [
+            {
+              prefix: 'mp.weixin.qq.com/cgi-bin',
+              origin: 'https://mp.weixin.qq.com',
+              referer: 'https://mp.weixin.qq.com/cgi-bin/appmsg',
+            },
+            {
+              prefix: 'mp.toutiao.com/mp',
+              origin: 'https://mp.toutiao.com',
+              referer: 'https://mp.toutiao.com/profile_v4/graphic/publish',
+            },
+          ]
 
-            for (let index = 0; index < modifRules.length; index++) {
-              const modifRule = modifRules[index]
-              if (details.url.indexOf(modifRule.prefix) > -1) {
-                var foundRefereHeader = false
-                for (var i = 0; i < details.requestHeaders.length; ++i) {
-                  if (details.requestHeaders[i].name === 'Referer')
-                    foundRefereHeader = true
-                  if (details.requestHeaders[i].name === 'Origin') {
-                    details.requestHeaders[i].value = modifRule.origin
-                  }
-                }
-                if (!foundRefereHeader) {
-                  details.requestHeaders.push({
-                    name: 'Referer',
-                    value: modifRule.referer,
-                  })
-                }
-                console.log('details.requestHeaders', modifRule, details)
-              } else {
-                // console.log('rule not macth', modifRule.prefix, details.url)
-              }
-            }
-
-            if (details.url.indexOf('https://card.weibo.com/article/v3') > -1) {
+          for (let index = 0; index < modifRules.length; index++) {
+            const modifRule = modifRules[index]
+            if (details.url.indexOf(modifRule.prefix) > -1) {
               var foundRefereHeader = false
               for (var i = 0; i < details.requestHeaders.length; ++i) {
                 if (details.requestHeaders[i].name === 'Referer')
                   foundRefereHeader = true
                 if (details.requestHeaders[i].name === 'Origin') {
-                  details.requestHeaders[i].value = 'https://card.weibo.com'
+                  details.requestHeaders[i].value = modifRule.origin
                 }
               }
               if (!foundRefereHeader) {
                 details.requestHeaders.push({
                   name: 'Referer',
-                  value: 'https://card.weibo.com/article/v3/editor',
+                  value: modifRule.referer,
                 })
               }
-              console.log('details.requestHeaders', details)
+              console.log('details.requestHeaders', modifRule, details)
+            } else {
+              // console.log('rule not macth', modifRule.prefix, details.url)
             }
+          }
 
-            //  zhihu xsrf token
-            if (details.url.indexOf('zhuanlan.zhihu.com/api') > -1) {
-              var cookieHeader = details.requestHeaders.filter(h => {
-                return h.name.toLowerCase() == 'cookie'
-              })
-
-              if (cookieHeader.length) {
-                var cookieStr = cookieHeader[0].value
-                var _xsrf = getCookie('_xsrf', cookieStr)
-                if (_xsrf) {
-                  details.requestHeaders.push({
-                    name: 'x-xsrftoken',
-                    value: _xsrf,
-                  })
-                }
-                console.log('cookieStr', cookieStr)
+          if (details.url.indexOf('https://card.weibo.com/article/v3') > -1) {
+            var foundRefereHeader = false
+            for (var i = 0; i < details.requestHeaders.length; ++i) {
+              if (details.requestHeaders[i].name === 'Referer')
+                foundRefereHeader = true
+              if (details.requestHeaders[i].name === 'Origin') {
+                details.requestHeaders[i].value = 'https://card.weibo.com'
               }
-              console.log('details.requestHeaders', details)
             }
-          } catch (e) {
-            console.log('modify headers error', e)
+            if (!foundRefereHeader) {
+              details.requestHeaders.push({
+                name: 'Referer',
+                value: 'https://card.weibo.com/article/v3/editor',
+              })
+            }
+            console.log('details.requestHeaders', details)
           }
 
-          try {
-            window.driverMeta.urlHandler(details)
-          } catch (e) {
-            console.log('urlHandler', e)
-          }
+          //  zhihu xsrf token
+          if (details.url.indexOf('zhuanlan.zhihu.com/api') > -1) {
+            var cookieHeader = details.requestHeaders.filter(h => {
+              return h.name.toLowerCase() == 'cookie'
+            })
 
-          return { requestHeaders: details.requestHeaders }
-        },
-        {
-          urls: insepectURLs,
-        },
-        ['blocking', 'requestHeaders', 'extraHeaders',]
-      )
+            if (cookieHeader.length) {
+              var cookieStr = cookieHeader[0].value
+              var _xsrf = getCookie('_xsrf', cookieStr)
+              if (_xsrf) {
+                details.requestHeaders.push({
+                  name: 'x-xsrftoken',
+                  value: _xsrf,
+                })
+              }
+              console.log('cookieStr', cookieStr)
+            }
+            console.log('details.requestHeaders', details)
+          }
+        } catch (e) {
+          console.log('modify headers error', e)
+        }
+
+        try {
+          window.driverMeta.urlHandler(details)
+        } catch (e) {
+          console.log('urlHandler', e)
+        }
+
+        return { requestHeaders: details.requestHeaders }
+      },
+      {
+        urls: insepectURLs,
+      },
+      ['blocking', 'requestHeaders', 'extraHeaders']
+    )
   }
 
   getSender(guid) {
@@ -325,14 +320,15 @@ class Syner {
       if (request.action && request.action == 'getCache') {
         console.log(request)
         ;(async () => {
-          chrome.storage.local.get(request.names ? request.names : [request.name], function(
-            result
-          ) {
-            sendResponseA({
-              result: result,
-            })
-          })
-        })();
+          chrome.storage.local.get(
+            request.names ? request.names : [request.name],
+            function(result) {
+              sendResponseA({
+                result: result,
+              })
+            }
+          )
+        })()
         return true
       }
 
@@ -344,7 +340,7 @@ class Syner {
           chrome.storage.local.set(d, function() {
             console.log('cache set')
           })
-        })();
+        })()
         return true
       }
 
@@ -372,30 +368,33 @@ class Syner {
       }
 
       if (request.action && request.action == 'updateDriver') {
-        console.log('updateDriver', request);
-        (async () => {
+        console.log('updateDriver', request)
+        ;(async () => {
           try {
-            var isDevelopment = request.data.dev;
-            var isPatch = request.data.patch;
-            var patchName = request.data.name;
+            var isDevelopment = request.data.dev
+            var isPatch = request.data.patch
+            var patchName = request.data.name
             // var patchName = request.name;
             if (isPatch && isDevelopment) {
               console.log('try patch driver')
               try {
                 var patchCodeVm = getDriverProvider(request.data.code)
-                if(patchCodeVm.driver) {
-                  window.currentDriver.addCustomDriver(patchName, patchCodeVm.driver)
+                if (patchCodeVm.driver) {
+                  window.currentDriver.addCustomDriver(
+                    patchName,
+                    patchCodeVm.driver
+                  )
                   console.log('custom driver seted')
                   sendResponseA({
                     result: {
-                      status: 1
+                      status: 1,
                     },
                   })
                 } else {
                   sendResponseA({
                     result: {
                       error: 'exports.driver not found',
-                      status: 0
+                      status: 0,
                     },
                   })
                 }
@@ -413,12 +412,11 @@ class Syner {
                   result: {
                     error: 'initvm failed',
                     detail: e.toString(),
-                    status: 0
+                    status: 0,
                   },
                 })
                 console.log('initvm failed', e)
               }
-
             }
 
             if (!isPatch) {
@@ -442,27 +440,26 @@ class Syner {
                 console.log('is new driver')
                 sendResponseA({
                   result: {
-                    status: 1
+                    status: 1,
                   },
                 })
-              // } else {
-              //   sendResponseA({
-              //     result: {
-              //     status: 0
-              //   },
-              //   })
-              // }
+                // } else {
+                //   sendResponseA({
+                //     result: {
+                //     status: 0
+                //   },
+                //   })
+                // }
               }
             }
           } catch (e) {
             sendResponseA({
               result: {
                 status: 0,
-                error: e.toString()
+                error: e.toString(),
               },
             })
           }
-
         })()
         return true
       }
@@ -471,11 +468,11 @@ class Syner {
         console.log(request)
         ;(async () => {
           try {
-            var driver = getDriver(request.data.account )
+            var driver = getDriver(request.data.account)
             var methodName = request.methodName
             if (methodName === 'uploadImage') {
               var postId = Math.floor(Math.random() * 100000)
-              var imgSRC = request.data.src;
+              var imgSRC = request.data.src
               var result = await upImage(
                 driver,
                 imgSRC,
@@ -487,7 +484,7 @@ class Syner {
               })
             } else {
               var driverFunc = driver[methodName]
-              if(!driverFunc) {
+              if (!driverFunc) {
                 sendResponseA({
                   error: 'method not exists',
                 })
@@ -678,7 +675,9 @@ class Syner {
         {
           post_title: postContent.title,
           post_author: account.params ? account.params.wpUser : '',
-          post_content:  postContent[`content_${account.type}`] ?  postContent[`content_${account.type}`] : postContent.content,
+          post_content: postContent[`content_${account.type}`]
+            ? postContent[`content_${account.type}`]
+            : postContent.content,
         },
         postContent
       ),
@@ -704,6 +703,7 @@ class Syner {
     })
 
     var imageMaxRetry = 10
+    const uploadImages = []
 
     for (let mindex = 0; mindex < imags.length; mindex++) {
       const img = imags.eq(mindex)
@@ -733,6 +733,10 @@ class Syner {
             postId,
             postId + mindex + '.png'
           )
+          uploadImages.push({
+            old: imgSRC,
+            new: newSrc.url,
+          })
           img.attr('src', newSrc.url)
           if (driver.editImg) {
             try {
@@ -803,6 +807,12 @@ class Syner {
         }
       }
     }
+
+    //图片上传结果
+    editInput = Object.assign(editInput, {
+      post_images: uploadImages,
+    })
+
     console.log('update last', editInput)
 
     var finalPostId = account.params ? parseInt(postId) : postId
@@ -844,12 +854,12 @@ function afterDriver() {
     console.log('load driver')
     loadDriver()
   } else {
-    initDevRuntimeEnvironment();
+    initDevRuntimeEnvironment()
     window.driverMeta = localDriver.getMeta()
     afterDriver()
     console.log('dvelopment driver')
   }
-})();
+})()
 var sharedContextmenuId = null
 function createSharedContextmenu() {
   if (!sharedContextmenuId) {
@@ -888,7 +898,6 @@ function removeSharedContextmenu() {
 }
 
 createSharedContextmenu()
-
 
 // chrome.tabs.executeScript(
 //   tab.id,
