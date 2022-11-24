@@ -125,5 +125,13 @@ export default class JuejinAdapter {
     </blockquote>
     `
     post.content = post.content.trim() + `${sharcode}`
+
+    var markdownAharcode = `
+
+> 本文由「[诚哥博客](https://chengzz.com)」原创，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+> 原文链接：[${post.title}](${post.url})
+`
+
+    post.markdownArticle = post.markdownArticle.trim() + `${markdownAharcode}`
   }
 }

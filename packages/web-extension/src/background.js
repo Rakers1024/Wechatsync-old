@@ -692,6 +692,22 @@ class Syner {
     postId = addResp.post_id ? addResp.post_id : addResp.response
     account.post_id = postId
     var doc = $(postContent.content)
+
+    //记录tags
+    var tags = []
+    var as = doc.find('a')
+    for (let i = 0; i < as.length; i++) {
+      const a = as.eq(i)
+      let href = a.attr('href')
+      if (href && href.indexOf('https://chengzz.com/tag/') == 0) {
+        tags.push({
+          href,
+          title: a.attr('title'),
+          text: a.text(),
+        })
+      }
+    }
+
     var imags = doc.find('img')
     console.log('upload images', imags.length)
     account.totalImages = imags.length
@@ -811,6 +827,7 @@ class Syner {
     //图片上传结果
     editInput = Object.assign(editInput, {
       post_images: uploadImages,
+      post_tags: tags,
     })
 
     console.log('update last', editInput)

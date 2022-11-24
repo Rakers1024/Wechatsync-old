@@ -86,6 +86,9 @@ export default class JianShuAdapter {
       post.post_images.forEach(item => {
         content = content.replace(item.old, item.new)
       })
+      post.post_tags.forEach(item => {
+        content = content.replace(item.text, `[${item.text}](${item.href})`) //只替换一次
+      })
       requestData.content = content
 
       // requestData.content = post.post_content
@@ -290,5 +293,13 @@ export default class JianShuAdapter {
     </blockquote>
     `
     post.content = post.content.trim() + `${sharcode}`
+
+    var markdownAharcode = `
+
+> 本文由「[诚哥博客](https://chengzz.com)」原创，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+> 原文链接：[${post.title}](${post.url})
+`
+
+    post.markdownArticle = post.markdownArticle.trim() + `${markdownAharcode}`
   }
 }
