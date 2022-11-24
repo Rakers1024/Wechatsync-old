@@ -707,8 +707,10 @@ class Syner {
         })
       }
     }
-
     var imags = doc.find('img')
+    if(driver.name == 'juejin'){
+      imags = []
+    }
     console.log('upload images', imags.length)
     account.totalImages = imags.length
     account.uploadedCount = 1
