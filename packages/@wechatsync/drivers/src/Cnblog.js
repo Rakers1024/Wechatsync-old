@@ -77,13 +77,32 @@ export default class CnblogAdapter {
   }
 
   async addPost(post) {
-    if (!post.markdown) {
-      var turndownService = new turndown()
-      turndownService.use(tools.turndownExt)
-      var markdown = turndownService.turndown(post.post_content)
-      console.log(markdown)
-      post.markdown = markdown
+    // if (!post.markdown) {
+    //   var turndownService = new turndown()
+    //   turndownService.use(tools.turndownExt)
+    //   var markdown = turndownService.turndown(post.post_content)
+    //   console.log(markdown)
+    //   post.markdown = markdown
+    // }
+    var tags = []
+    var doc = $(post.post_content)
+    var as = doc.find('a')
+    for (let i = 0; i < as.length; i++) {
+      const a = as.eq(i)
+      let href = a.attr('href')
+      if (href && href.indexOf('https://chengzz.com/tag/') == 0) {
+        tags.push({
+          href,
+          title: a.attr('title'),
+          text: a.text(),
+        })
+      }
     }
+    let content = post.markdownArticle.trim()
+    tags.forEach(item => {
+      content = content.replace(item.text, `[${item.text}](${item.href})`) //只替换一次
+    })
+    post.markdown = content
     var postId = null
     try {
       var res = await axios.post('https://i.cnblogs.com/api/posts', {

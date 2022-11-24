@@ -53,10 +53,30 @@ export default class JuejinAdapter {
   }
 
   async editPost(post_id, post) {
-    console.log('TurndownService', turndown)
-    var turndownService = new turndown()
-    turndownService.use(tools.turndownExt)
-    var markdown = turndownService.turndown(post.post_content)
+    // console.log('TurndownService', turndown)
+    // var turndownService = new turndown()
+    // turndownService.use(tools.turndownExt)
+    // var markdown = turndownService.turndown(post.post_content)
+    var tags = []
+    var doc = $(post.post_content)
+    var as = doc.find('a')
+    for (let i = 0; i < as.length; i++) {
+      const a = as.eq(i)
+      let href = a.attr('href')
+      if (href && href.indexOf('https://chengzz.com/tag/') == 0) {
+        tags.push({
+          href,
+          title: a.attr('title'),
+          text: a.text(),
+        })
+      }
+    }
+    let content = post.markdownArticle.trim()
+    tags.forEach(item => {
+      content = content.replace(item.text, `[${item.text}](${item.href})`) //只替换一次
+    })
+    var markdown = content
+
     const { data } = await axios.post(
       'https://api.juejin.cn/content_api/v1/article_draft/create',
       {
