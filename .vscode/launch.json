@@ -5,6 +5,12 @@
   "version": "0.2.0",
   "configurations": [
     {
+      "command": "yarn workspace web-extension start",
+      "name": "dev",
+      "request": "launch",
+      "type": "node-terminal"
+    },
+    {
       "command": "yarn workspace web-extension prebuilt ; yarn workspace web-extension build",
       "name": "build extension",
       "request": "launch",
