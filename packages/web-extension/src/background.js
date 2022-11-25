@@ -708,7 +708,8 @@ class Syner {
       }
     }
     var imags = doc.find('img')
-    if(driver.name == 'juejin'){
+    if (['juejin'].includes(driver.name)) {
+      //, 'csdn'
       imags = []
     }
     console.log('upload images', imags.length)

@@ -51,7 +51,7 @@ export default class CSDNAdapter {
         Origin: 'https://editor.csdn.net',
         Referer: 'https://editor.csdn.net/',
       },
-      ['*://bizapi.csdn.net/*']
+      ['*://bizapi.csdn.net/blog-console-api/v3/*'] //blog-console-api/v3/mdeditor/saveArticle
     )
   }
 
@@ -73,31 +73,56 @@ export default class CSDNAdapter {
     }
   }
 
-  async requestUpload(filename) {
-    const api =
-      'https://imgservice.csdn.net/direct/v1.0/image/upload?watermark=&type=blog&rtype=markdown'
-    const fileExt = file.name.split('.').pop()
-    if (!validateFileExt(fileExt)) {
-      return null
-    }
+  // async requestUpload(filename) {
+  //   const api =
+  //     'https://imgservice.csdn.net/direct/v1.0/image/upload?watermark=&type=blog&rtype=markdown'
+  //   const fileExt = file.name.split('.').pop()
+  //   if (!validateFileExt(fileExt)) {
+  //     return null
+  //   }
 
-    var res = await axios({
-      url: api,
-      method: 'get',
-      headers: {
-        'x-image-app': 'direct_blog',
-        'x-image-suffix': fileExt,
-        'x-image-dir': 'direct',
-      },
-    })
-    if (res.status !== 200 || res.data.code !== 200) {
-      console.log(res)
-      return null
-    }
-    return res.data.data
-  }
+  //   var res = await axios({
+  //     url: api,
+  //     method: 'get',
+  //     headers: {
+  //       'x-image-app': 'direct_blog',
+  //       'x-image-suffix': fileExt,
+  //       'x-image-dir': 'direct',
+  //       'x-image-template': 'standard',
+  //     },
+  //   })
+  //   if (res.status !== 200 || res.data.code !== 200) {
+  //     console.log(res)
+  //     return null
+  //   }
+  //   return res.data.data
+  // }
 
   async uploadFile(file) {
+    async function requestUpload(filename) {
+      const api =
+        'https://imgservice.csdn.net/direct/v1.0/image/upload?watermark=&type=blog&rtype=markdown'
+      const fileExt = file.name.split('.').pop()
+      if (!validateFileExt(fileExt)) {
+        return null
+      }
+
+      var res = await axios({
+        url: api,
+        method: 'get',
+        headers: {
+          'x-image-app': 'direct_blog',
+          'x-image-suffix': fileExt,
+          'x-image-dir': 'direct',
+          'x-image-template': 'standard',
+        },
+      })
+      if (res.status !== 200 || res.data.code !== 200) {
+        console.log(res)
+        return null
+      }
+      return res.data.data
+    }
     const uploadData = await requestUpload(file.name)
     if (!uploadData) {
       return [{ url: file.src }]
@@ -137,17 +162,24 @@ export default class CSDNAdapter {
   }
   async editPost(post_id, post) {
     // 支持HTML
-    if (!post.markdown) {
-      var turndownService = new turndown()
-      turndownService.use(tools.turndownExt)
-      var markdown = turndownService.turndown(post.post_content)
-      console.log(markdown)
-      post.markdown = markdown
-    }
+    // if (!post.markdown) {
+    //   var turndownService = new turndown()
+    //   turndownService.use(tools.turndownExt)
+    //   var markdown = turndownService.turndown(post.post_content)
+    //   console.log(markdown)
+    //   post.markdown = markdown
+    // }
+    let markdown = post.markdownArticle.trim()
+    post.post_images.forEach(item => {
+      markdown = markdown.replace(item.old, item.new)
+    })
+    post.post_tags.forEach(item => {
+      markdown = markdown.replace(item.text, `[${item.text}](${item.href})`) //只替换一次
+    })
 
     var postStruct = {
       content: post.post_content,
-      markdowncontent: post.markdown,
+      markdowncontent: markdown, //post.markdown,
       not_auto_saved: '1',
       readType: 'public',
       source: 'pc_mdeditor',
@@ -189,5 +221,23 @@ export default class CSDNAdapter {
     } catch (e) {
       console.log('preEdit.error', e)
     }
+  }
+
+  addPromotion(post) {
+    var sharcode = `
+    <blockquote>
+    <br>版权声明：本文为「<a href="https://chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+    <br>原文链接：<a href="${post.url}" class="external" target="_blank">${post.url}</a>
+    </blockquote>
+    `
+    post.content = post.content.trim() + `${sharcode}`
+
+    var markdownAharcode = `
+
+> 本文由「[诚哥博客](https://chengzz.com)」原创，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+> 原文链接：[${post.title}](${post.url})
+`
+
+    post.markdownArticle = post.markdownArticle.trim() + `${markdownAharcode}`
   }
 }
