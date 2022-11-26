@@ -200,7 +200,7 @@ display: none;">
       pageNumber: ReaderArticleFinderJS.pageNumber,
       description: ReaderArticleFinderJS.pageDescription(),
       nextPage: ReaderArticleFinderJS.nextPageURL(),
-      title: ReaderArticleFinderJS.articleTitle(),
+      title: ReaderArticleFinderJS.articleTitle().replace(/ \- 诚哥博客$/, ''),
       rtl: !ReaderArticleFinderJS.articleIsLTR(),
     }
 
@@ -276,7 +276,7 @@ display: none;">
           pageNumber: 1,
           description: $article.excerpt,
           nextPage: 0,
-          title: document.title,
+          title: document.title.replace(/ \- 诚哥博客$/, ''),
           rtl: false,
         }
         console.log('', $widgetPage, $widgetPage[0], thePageData)
@@ -307,7 +307,7 @@ display: none;">
             pageNumber: 1,
             description: $('meta[name=description]').attr('content'),
             nextPage: 0,
-            title: document.title,
+            title: document.title.replace(/ \- 诚哥博客$/, ''),
             rtl: false,
           }
           console.log('', $widgetPage, $widgetPage[0], thePageData)
