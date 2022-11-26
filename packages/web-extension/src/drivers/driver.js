@@ -2,7 +2,7 @@ import buildInDrivers from '@wechatsync/drivers'
 
 const {
   JianShuAdapter,
-  ZhiHuAdapter,
+  // ZhiHuAdapter,
   WordpressAdapter,
   ToutiaoAdapter,
   WeiboAdapter,
@@ -53,9 +53,9 @@ export function getDriver(account) {
     )
   }
 
-  if (account.type == 'zhihu') {
-    return new ZhiHuAdapter()
-  }
+  // if (account.type == 'zhihu') {
+  //   return new ZhiHuAdapter()
+  // }
 
   if (account.type == 'dayu') {
     return new DaYuAdapter(account)
@@ -189,7 +189,7 @@ export async function getPublicAccounts() {
     new JuejinAdapter(),
     new CnblogAdapter(),
     new WeiboAdapter(),
-    new ZhiHuAdapter(),
+    // new ZhiHuAdapter(),
     new JianShuAdapter(),
     new ToutiaoAdapter(),
     new WeixinAdapter(),

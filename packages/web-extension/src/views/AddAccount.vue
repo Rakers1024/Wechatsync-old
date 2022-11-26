@@ -128,12 +128,12 @@ export default {
         //   icon: 'https://weibo.com/favicon.ico',
         //   name: '微博',
         // },
-        {
-          type: 'zhihu',
-          home: 'https://www.zhihu.com/settings/account',
-          icon: 'https://static.zhihu.com/static/favicon.ico',
-          name: '知乎',
-        },
+        // {
+        //   type: 'zhihu',
+        //   home: 'https://www.zhihu.com/settings/account',
+        //   icon: 'https://static.zhihu.com/static/favicon.ico',
+        //   name: '知乎',
+        // },
         {
           type: 'toutiao',
           home: 'https://mp.toutiao.com/profile_v3/graphic/publish',
@@ -154,12 +154,12 @@ export default {
           icon: 'https://juejin.cn/favicon.ico',
           name: '掘金',
         },
-        // {
-        //   type: 'csdn',
-        //   home: 'https://i.csdn.net',
-        //   icon: 'https://csdnimg.cn/public/favicon.ico',
-        //   name: 'CSDN',
-        // },
+        {
+          type: 'csdn',
+          home: 'https://i.csdn.net',
+          icon: 'https://csdnimg.cn/public/favicon.ico',
+          name: 'CSDN',
+        },
         // {
         //   type: 'segmentfault',
         //   home: 'https://segmentfault.com/user/draft',
