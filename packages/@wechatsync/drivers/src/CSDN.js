@@ -51,20 +51,26 @@ export default class CSDNAdapter {
         Origin: 'https://editor.csdn.net',
         Referer: 'https://editor.csdn.net/',
       },
-      ['*://bizapi.csdn.net/blog-console-api/v3/*'] //blog-console-api/v3/mdeditor/saveArticle
+      ['*://bizapi.csdn.net/blog-console-api/v3/*']
+    )
+    modifyRequestHeaders(
+      'g-api.csdn.net/',
+      {
+        Origin: 'https://blog.csdn.net',
+        Referer: 'https://blog.csdn.net/',
+      },
+      ['*://g-api.csdn.net/community/toolbar-api/v1/*']
     )
   }
 
   async getMetaData() {
-    // var headers = signCSDN('/blog-console-api/v3/editor/getBaseInfo')
-    // var res = await $.get({
-    //   url: 'https://bizapi.csdn.net/blog-console-api/v3/editor/getBaseInfo',
-    //   headers: headers,
-    // })
+    var res = await $.get(
+      'https://g-api.csdn.net/community/toolbar-api/v1/get-user-info'
+    )
     return {
-      uid: 'Rakers1024', //res.data.csdnid,
-      title: 'Rakers1024', //res.data.name,
-      avatar: 'https://profile.csdnimg.cn/2/D/7/3_rakers1024', //res.data.avatar,
+      uid: '', // uid: res.data.data.name, //'Rakers1024', //res.data.csdnid,
+      title: res.data.nickName, //'Rakers1024', //res.data.name,
+      avatar: res.data.avatar, //'https://profile.csdnimg.cn/2/D/7/3_rakers1024', //res.data.avatar,
       type: 'csdn',
       displayName: 'CSDN',
       supportTypes: ['markdown', 'html'],
