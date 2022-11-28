@@ -107,7 +107,7 @@ export default class CnblogAdapter {
     try {
       var res = await axios.post('https://i.cnblogs.com/api/posts', {
         id: null,
-        postType: 2,
+        postType: 1,
         accessPermission: 0,
         title: post.post_title,
         url: null,
