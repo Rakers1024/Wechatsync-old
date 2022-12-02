@@ -78,34 +78,58 @@ export default class _51CtoAdapter {
   }
 
   async editPost(post_id, post) {
-    var postStruct = {}
+    // var postStruct = {}
 
-    if (post.markdown) {
-      postStruct = {
-        title: post.post_title,
-        copy_code: 1,
-        is_old: 0,
-        content: post.markdown,
-        _csrf: _cacheMeta.csrf,
-      }
-    } else {
-      postStruct = {
-        blog_type: null,
-        title: post.post_title,
-        copy_code: 1,
-        content: post.post_content,
-        pid: '',
-        cate_id: '',
-        custom_id: '',
-        tag: '',
-        abstract: '',
-        is_hide: 0,
-        did: '',
-        blog_id: '',
-        is_old: 1,
-        _csrf: _cacheMeta.csrf,
-        // editorValue: null,
-      }
+    // if (post.markdown) {
+    //   postStruct = {
+    //     title: post.post_title,
+    //     copy_code: 1,
+    //     is_old: 0,
+    //     content: post.markdown,
+    //     _csrf: _cacheMeta.csrf,
+    //   }
+    // } else {
+    //   postStruct = {
+    //     blog_type: null,
+    //     title: post.post_title,
+    //     copy_code: 1,
+    //     content: post.content,
+    //     pid: '',
+    //     cate_id: '',
+    //     custom_id: '',
+    //     tag: '',
+    //     abstract: '',
+    //     is_hide: 0,
+    //     did: '',
+    //     blog_id: '',
+    //     is_old: 1,
+    //     _csrf: _cacheMeta.csrf,
+    //     // editorValue: null,
+    //   }
+    // }
+
+    let markdown = post.markdownArticle.trim()
+    post.post_images.forEach(item => {
+      markdown = markdown.replace(item.old, item.new)
+    })
+    post.post_tags.forEach(item => {
+      markdown = markdown.replace(item.text, `[${item.text}](${item.href})`) //只替换一次
+    })
+    let postStruct = {
+      blog_type: null,
+      pid: '',
+      cate_id: '',
+      custom_id: '',
+      tag: '',
+      abstract: '',
+      is_hide: 0,
+      did: '',
+      blog_id: '',
+      title: post.post_title,
+      copy_code: 1,
+      is_old: 0,
+      content: markdown,
+      _csrf: _cacheMeta.csrf,
     }
 
     var res = await $.ajax({
@@ -187,12 +211,11 @@ export default class _51CtoAdapter {
       if (uploadRes.status != 200) {
         throw new Error('图片上传失败 ' + uploadRes.data)
       }
-      var id = Math.floor(Math.random() * 100000)
-      return {
-        id: id,
-        object_key: id,
-        url: url + getUploadConfigRes.data.data.dir,
-      }
+      return [
+        {
+          url: url + getUploadConfigRes.data.data.dir,
+        },
+      ]
     } catch (e) {
       throw new Error('图片上传失败 ' + e)
     }
@@ -221,8 +244,21 @@ export default class _51CtoAdapter {
     }
   }
 
-  // editImg(img, source) {
-  //   img.attr('size', source.size)
-  // }
-  //   <img class="" src="http://p2.pstatp.com/large/pgc-image/bc0a9fc8e595453083d85deb947c3d6e" data-ic="false" data-ic-uri="" data-height="1333" data-width="1000" image_type="1" web_uri="pgc-image/bc0a9fc8e595453083d85deb947c3d6e" img_width="1000" img_height="1333"></img>
+  addPromotion(post) {
+    var sharcode = `
+    <blockquote>
+    <br>版权声明：本文为「<a href="https://chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+    <br>原文链接：<a href="${post.url}" class="external" target="_blank">${post.url}</a>
+    </blockquote>
+    `
+    post.content = post.content.trim() + `${sharcode}`
+
+    var markdownAharcode = `
+
+> 本文由「[诚哥博客](https://chengzz.com)」原创，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+> 原文链接：[${post.title}](${post.url})
+`
+
+    post.markdownArticle = post.markdownArticle.trim() + `${markdownAharcode}`
+  }
 }
