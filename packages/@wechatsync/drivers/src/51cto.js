@@ -5,6 +5,16 @@ export default class _51CtoAdapter {
     // this.skipReadImage = true
     this.config = config
     this.name = '51cto'
+
+    // modify origin headers
+    // modifyRequestHeaders(
+    //   'blog.51cto.com',
+    //   {
+    //     Origin: 'https://blog.51cto.com',
+    //     Referer: 'https://blog.51cto.com/',
+    //   },
+    //   ['*://blog.51cto.com/*']
+    // )
   }
 
   async getMetaData() {
@@ -21,7 +31,7 @@ export default class _51CtoAdapter {
       .call(htmlDoc.querySelectorAll('script'))
       .filter(_ => _.innerText.indexOf('sign') > -1)
 
-    var uploadSign = null;
+    var uploadSign = null
     if (scrs.length) {
       try {
         var dataStr = scrs[0].innerText
@@ -35,18 +45,18 @@ export default class _51CtoAdapter {
           .replace("sign = '", '')
           .replace("';", '')
           .trim()
-          uploadSign = signStr
+        uploadSign = signStr
       } catch (e) {
         console.log('51cto', e)
       }
     }
-      _cacheMeta = {
-        rawStr: rawStr,
-        uploadSign: uploadSign,
-        csrf: htmlDoc
-          .querySelector('meta[name=csrf-token]')
-          .getAttribute('content'),
-      }
+    _cacheMeta = {
+      rawStr: rawStr,
+      uploadSign: uploadSign,
+      csrf: htmlDoc
+        .querySelector('meta[name=csrf-token]')
+        .getAttribute('content'),
+    }
     console.log('51cto', _cacheMeta)
     return {
       uid: uid,
@@ -88,7 +98,7 @@ export default class _51CtoAdapter {
         cate_id: '',
         custom_id: '',
         tag: '',
-        abstract:'',
+        abstract: '',
         is_hide: 0,
         did: '',
         blog_id: '',
@@ -117,45 +127,75 @@ export default class _51CtoAdapter {
   }
 
   async uploadFile(file) {
-    var src = file.src
-    // var csrf = this.config.state.csrf
-    var uploadUrl = 'https://upload.51cto.com/index.php?c=upload&m=upimg&orig=b'
-    var file = new File([file.bits], 'temp', {
+    file = new File([file.bits], file.type.replace('/', '.'), {
       type: file.type,
     })
-    var formdata = new FormData()
 
-    formdata.append('sign', _cacheMeta.uploadSign)
-    // formdata.append('file', file)
-    formdata.append('file', file, new Date().getTime() + '.jpg')
-    formdata.append('type', file.type)
-    formdata.append('id', 'WU_FILE_1')
-    formdata.append('fileid', `uploadm-` + Math.floor(Math.random() * 1000000))
-    // formdata.append('name', new Date().getTime() + '.jpg')
-    formdata.append('lastModifiedDate', new Date().toString())
-    formdata.append('size', file.size)
-    var res = await axios({
-      url: uploadUrl,
-      method: 'post',
-      data: formdata,
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
+    try {
+      var uploadSignRes = await axios({
+        url: 'https://blog.51cto.com/getUploadSign',
+        method: 'post',
+        data: 'upload_type=image',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        },
+      })
+      const url = uploadSignRes.data.data.url
 
-    if (res.data.status === false) {
-      throw new Error('图片上传失败 ' + src)
-    }
-    // http only
-    console.log('uploadFile', res)
-    var id = Math.floor(Math.random() * 100000)
-    return [
-      {
+      var getUploadConfigRes = await axios({
+        url: 'https://blog.51cto.com/getUploadConfig',
+        method: 'post',
+        data: {
+          upload_type: 'image',
+          upload_sign: uploadSignRes.data.data.sign,
+          ext: file.type,
+          name: file.name,
+        },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        },
+        transformRequest: [
+          function(data) {
+            let arr = []
+            for (let key in data) {
+              arr.push(
+                encodeURIComponent(key) + '=' + encodeURIComponent(data[key])
+              )
+            }
+            return arr.join('&')
+          },
+        ],
+      })
+
+      let formdata = new FormData()
+      formdata.append('OSSAccessKeyId', getUploadConfigRes.data.data.accessid)
+      formdata.append('policy', getUploadConfigRes.data.data.policy)
+      formdata.append('signature', getUploadConfigRes.data.data.signature)
+      formdata.append('key', getUploadConfigRes.data.data.dir)
+      formdata.append('dir', getUploadConfigRes.data.data.dir)
+      formdata.append('success_action_status', '200')
+      formdata.append('file', file)
+
+      var uploadRes = await axios({
+        url: getUploadConfigRes.data.data.host,
+        method: 'post',
+        data: formdata,
+        headers: { 'Content-Type': 'multipart/form-data' },
+      })
+      console.log('uploadRes', uploadRes)
+
+      if (uploadRes.status != 200) {
+        throw new Error('图片上传失败 ' + uploadRes.data)
+      }
+      var id = Math.floor(Math.random() * 100000)
+      return {
         id: id,
         object_key: id,
-        url: `https://s4.51cto.com/` + res.data.data,
-        // size: res.data.data.size,
-        // images: [res.data],
-      },
-    ]
+        url: url + getUploadConfigRes.data.data.dir,
+      }
+    } catch (e) {
+      throw new Error('图片上传失败 ' + e)
+    }
   }
 
   async preEditPost(post) {
