@@ -63,7 +63,7 @@ export default class JuejinAdapter {
     for (let i = 0; i < as.length; i++) {
       const a = as.eq(i)
       let href = a.attr('href')
-      if (href && href.indexOf('https://chengzz.com/tag/') == 0) {
+      if (href && href.indexOf('https://www.chengzz.com/tag/') == 0) {
         tags.push({
           href,
           title: a.attr('title'),
@@ -140,7 +140,7 @@ export default class JuejinAdapter {
   addPromotion(post) {
     var sharcode = `
     <blockquote>
-    <br>版权声明：本文为「<a href="https://chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+    <br>版权声明：本文为「<a href="https://www.chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
     <br>原文链接：<a href="${post.url}" class="external" target="_blank">${post.url}</a>
     </blockquote>
     `
@@ -148,7 +148,7 @@ export default class JuejinAdapter {
 
     var markdownAharcode = `
 
-> 本文由「[诚哥博客](https://chengzz.com)」原创，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
+> 本文由「[诚哥博客](https://www.chengzz.com)」原创，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
 > 原文链接：[${post.title}](${post.url})
 `
 

@@ -10,7 +10,9 @@
   "author": "fun",
   "license": "ISC",
   "scripts": {
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "build-run": "cd packages/@wechatsync/drivers && yarn run build && cd ../../web-extension yarn run start",
+    "build-all": "cd packages/@wechatsync/drivers && yarn run build"
   },
   "config": {
     "commitizen": {

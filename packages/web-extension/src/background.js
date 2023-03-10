@@ -699,7 +699,7 @@ class Syner {
     for (let i = 0; i < as.length; i++) {
       const a = as.eq(i)
       let href = a.attr('href')
-      if (href && href.indexOf('https://chengzz.com/tag/') == 0) {
+      if (href && href.indexOf('https://www.chengzz.com/tag/') == 0) {
         tags.push({
           href,
           title: a.attr('title'),
