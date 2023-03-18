@@ -129,6 +129,21 @@ display: none;">
     for (let toolbar of toolbars) toolbar.remove()
     console.log(doc)
 
+    console.log(
+      'aaa',
+      new Readability(doc, {
+        // debug: true,
+        serializer: doc => {
+          console.log('serializer', doc)
+
+          const readabilityPage1 = doc.querySelector('#readability-page-1')
+          const contentstart = doc.querySelector('#contentstart')
+          readabilityPage1.innerHTML = contentstart.innerHTML
+          return doc.innerHTML
+        },
+      }).parse()
+    )
+
     return new Readability(doc, {
       // debug: true,
       serializer: doc => {
@@ -191,8 +206,30 @@ display: none;">
       return link
     }
 
+    console.log('acticle', $article[0].outerHTML)
+
+    console.log(
+      'markdownText',
+      $('#hide_markdown_content')
+        ?.text()
+        .trim() || ''
+    )
+
+    const { marked } = require('marked')
+    const markdownArticleText = marked(
+      $('#hide_markdown_content')
+        ?.text()
+        .trim() || ''
+    )
+    const div = document.createElement('div')
+    div.innerHTML = markdownArticleText
+    const newArticle = $(div)
+
+    console.log('newArticle', newArticle[0].outerHTML)
+
     var pageData = {
-      article: $article[0].outerHTML,
+      // article: $article[0].outerHTML, //旧版解析上传
+      article: newArticle[0].outerHTML, //使用自定义的mardown转换为html的文章
       markdownArticle: $('#hide_markdown_content')?.text() || '',
       url: window.location.href,
       leadingImage: getImageUrl(ReaderArticleFinderJS.leadingImage),
