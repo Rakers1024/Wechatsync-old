@@ -11,7 +11,10 @@ export default class WeixinAdapter {
     var innerDoc = $(res)
     var doc = $('<div>').append(innerDoc.clone())
     // console.log('WeixinDriver', res);
-    var code = doc.find('script').eq(0).text()
+    var code = doc
+      .find('script')
+      .eq(0)
+      .text()
     code = code.substring(code.indexOf('window.wx.commonData'))
     var wx = new Function(
       'window.wx = {}; window.handlerNickname = function(){};' +
@@ -29,7 +32,10 @@ export default class WeixinAdapter {
       title: commonData.data.nick_name,
       token: commonData.data.t,
       commonData: commonData,
-      avatar: doc.find('.weui-desktop-account__thumb').eq(0).attr('src'),
+      avatar: doc
+        .find('.weui-desktop-account__thumb')
+        .eq(0)
+        .attr('src'),
       type: 'weixin',
       supportTypes: ['html'],
       home: 'https://mp.weixin.qq.com',
@@ -46,16 +52,18 @@ export default class WeixinAdapter {
       post_id: 0,
     }
   }
-  
-  async searchAccount({ keyword, begin=0, count=5 }) {
+
+  async searchAccount({ keyword, begin = 0, count = 5 }) {
     var token = weixinMetaCache.token || '442135330'
-    const apiURL = `https://mp.weixin.qq.com/cgi-bin/searchbiz?action=search_biz&begin=${begin}&count=${count}&query=${encodeURIComponent(keyword)}&token=${token}&lang=zh_CN&f=json&ajax=1`
+    const apiURL = `https://mp.weixin.qq.com/cgi-bin/searchbiz?action=search_biz&begin=${begin}&count=${count}&query=${encodeURIComponent(
+      keyword
+    )}&token=${token}&lang=zh_CN&f=json&ajax=1`
     const response = await $.get(apiURL)
     return response
   }
-  
-  async listArticle({ fakeid = '', begin=0, count=5}) {
-  	var token = weixinMetaCache.token || '442135330'
+
+  async listArticle({ fakeid = '', begin = 0, count = 5 }) {
+    var token = weixinMetaCache.token || '442135330'
     const apiURL = `https://mp.weixin.qq.com/cgi-bin/appmsg?action=list_ex&begin=${begin}&count=${count}&fakeid=${fakeid}&type=9&query=&token=${token}&lang=zh_CN&f=json&ajax=1`
     const response = await $.get(apiURL)
     return response
@@ -93,7 +101,7 @@ export default class WeixinAdapter {
     post.content = doc.find('#js_content').html()
     post.thumb = metaObj['og:image']
     post.desc = metaObj['og:description']
-    post.link = metaObj['og:url'];
+    post.link = metaObj['og:url']
     console.log('post', post, doc)
     return post
   }
@@ -102,7 +110,7 @@ export default class WeixinAdapter {
     console.log('editPost', post.post_thumbnail)
     var res = await $.ajax({
       url:
-        'https://mp.weixin.qq.com/cgi-bin/operate_appmsg?t=ajax-response&sub=create&type=10&token=' +
+        'https://mp.weixin.qq.com/cgi-bin/operate_appmsg?t=ajax-response&sub=create&type=77&token=' +
         weixinMetaCache.token +
         '&lang=zh_CN',
       type: 'POST',
@@ -202,8 +210,8 @@ export default class WeixinAdapter {
   async uploadFile(file) {
     var formdata = new FormData()
     var blob = new Blob([file.bits], {
-        type: file.type
-    });
+      type: file.type,
+    })
 
     formdata.append('type', blob.type)
     formdata.append('id', new Date().getTime())
@@ -214,19 +222,21 @@ export default class WeixinAdapter {
 
     var ticket_id = this.meta.commonData.data.user_name,
       ticket = this.meta.commonData.data.ticket,
-      svr_time =  this.meta.commonData.data.time,
+      svr_time = this.meta.commonData.data.time,
       token = this.meta.commonData.data.t,
-      seq = new Date().getTime();
+      seq = new Date().getTime()
 
     var res = await axios({
-      url: `https://mp.weixin.qq.com/cgi-bin/filetransfer?action=upload_material&f=json&scene=8&writetype=doublewrite&groupid=1&ticket_id=${ticket_id}&ticket=${ticket}&svr_time=${svr_time}&token=${token}&lang=zh_CN&seq=${seq}&t=` + Math.random(),
+      url:
+        `https://mp.weixin.qq.com/cgi-bin/filetransfer?action=upload_material&f=json&scene=8&writetype=doublewrite&groupid=1&ticket_id=${ticket_id}&ticket=${ticket}&svr_time=${svr_time}&token=${token}&lang=zh_CN&seq=${seq}&t=` +
+        Math.random(),
       method: 'post',
       data: formdata,
       headers: { 'Content-Type': 'multipart/form-data' },
     })
     var url = res.data.cdn_url
-    if(res.data.base_resp.err_msg != 'ok') {
-      console.log(res.data);
+    if (res.data.base_resp.err_msg != 'ok') {
+      console.log(res.data)
       throw new Error('upload failed')
     }
     //  return url;
@@ -318,13 +328,13 @@ export default class WeixinAdapter {
       } catch (e) {}
     }
 
-    var processEmptyLine = function (idx, el) {
+    var processEmptyLine = function(idx, el) {
       var $obj = $(this)
       var originalText = $obj.text()
       var img = $obj.find('img')
       var brs = $obj.find('br')
       if (originalText == '') {
-        ;(function () {
+        ;(function() {
           if (img.length) return
           if (!brs.length) return
           $obj.remove()
@@ -332,7 +342,7 @@ export default class WeixinAdapter {
       }
     }
 
-    var processListItem = function (idx, el) {
+    var processListItem = function(idx, el) {
       var $obj = $(this)
       $obj.html($('<p></p>').append($obj.html()))
     }
@@ -341,7 +351,7 @@ export default class WeixinAdapter {
     // remove empty break line
     doc.find('p').each(processEmptyLine)
 
-    var processBr = function (idx, el) {
+    var processBr = function(idx, el) {
       var $obj = $(this)
       if (!$obj.next().length) {
         $obj.remove()
