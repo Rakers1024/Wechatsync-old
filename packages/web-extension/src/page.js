@@ -216,13 +216,13 @@ display: none;">
     )
 
     const { marked } = require('marked')
-    const markdownArticleText = marked(
+    const markdownArticleText =
       $('#hide_markdown_content')
         ?.text()
         .trim() || ''
-    )
+    const markdownArticleHtml = marked(markdownArticleText)
     const div = document.createElement('div')
-    div.innerHTML = markdownArticleText
+    div.innerHTML = markdownArticleHtml
     const newArticle = $(div)
 
     console.log('newArticle', newArticle[0].outerHTML)
@@ -230,7 +230,7 @@ display: none;">
     var pageData = {
       // article: $article[0].outerHTML, //旧版解析上传
       article: newArticle[0].outerHTML, //使用自定义的mardown转换为html的文章
-      markdownArticle: $('#hide_markdown_content')?.text() || '',
+      markdownArticle: markdownArticleText,
       url: window.location.href,
       leadingImage: getImageUrl(ReaderArticleFinderJS.leadingImage),
       mainImage: getImageUrl(ReaderArticleFinderJS.mainImageNode()),
