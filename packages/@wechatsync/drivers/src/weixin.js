@@ -1,4 +1,40 @@
+import MarkdownIt from 'markdown-it'
+import highlightjs from 'highlight.js'
+import theme from '../tools/weixin/template'
+
 var weixinMetaCache = null
+
+// 普通解析器，代码高亮用highlight
+export const markdownParser = new MarkdownIt({
+  html: true,
+  highlight: (str, lang) => {
+    if (lang === undefined || lang === '') {
+      lang = 'bash'
+    }
+    // 加上custom则表示自定义样式，而非微信专属，避免被remove pre
+    if (lang && highlightjs.getLanguage(lang)) {
+      try {
+        const formatted = highlightjs
+          .highlight(lang, str, true)
+          .value.replace(/\n/g, '<br/>') // 换行用br表示
+          .replace(/\s/g, '&nbsp;') // 用nbsp替换空格
+          .replace(/span&nbsp;/g, 'span ') // span标签修复
+        return (
+          '<pre class="custom"><code class="hljs">' +
+          formatted +
+          '</code></pre>'
+        )
+      } catch (e) {
+        console.log(e)
+      }
+    }
+    return (
+      '<pre class="custom"><code class="hljs">' +
+      markdownParser.utils.escapeHtml(str) +
+      '</code></pre>'
+    )
+  },
+})
 
 export default class WeixinAdapter {
   constructor() {
@@ -282,218 +318,65 @@ export default class WeixinAdapter {
     ]
   }
 
-  async preEditPost(post) {
-    var div = $('<div>')
-    $('body').append(div)
+  //预处理微信文章，使用nice编辑器文章生成模式 生成微信文章
+  preEditPost(post) {
+    console.log('preEditPost', post)
+    const markdownArticle = post.markdownArticle
 
-    if (post.inline_content) {
-      post.content = post.inline_content
+    console.log('markdownArticle', markdownArticle)
+
+    const parseHtml = markdownParser.render(markdownArticle)
+
+    console.log('parseHtml', parseHtml)
+
+    //创建section标签
+    const element = document.createElement('div')
+    let section = document.createElement('section')
+    section.innerHTML = parseHtml
+    //设置id为id="nice"
+    section.setAttribute('id', 'nice')
+    element.appendChild(section)
+
+    const inner = element.children[0].children
+    for (const item of inner) {
+      item.setAttribute('data-tool', '诚哥博客')
     }
+    let html = element.innerHTML
+    console.log('parseHtml html', html)
 
-    div.html(post.content)
-
-    var doc = div
-    var tags = doc.find('p')
-    for (let mindex = 0; mindex < tags.length; mindex++) {
-      const tag = tags.eq(mindex)
-      try {
-        var nextHasImage = tag.next().children('img').length
-        var span = $('<span></span>')
-        span.html(tag.html())
-        tag.html('')
-        tag.append(span)
-        // if (!tag.children("br").length) tag.css("margin-bottom", "20px");
-        // tag.after("<p><br></p>");
-        // span.css("color", "rgb(68, 68, 68)");
-        // span.css("font-size", "16px");
-      } catch (e) {}
-    }
-
-    var tags = doc.find('img')
-    for (let mindex = 0; mindex < tags.length; mindex++) {
-      const tag = tags.eq(mindex)
-      const wraperTag = tag.parent()
-      try {
-        tag.removeAttr('_src')
-        tag.attr('style', '')
-        wraperTag.replaceWith('<p>' + wraperTag.html() + '</p>')
-      } catch (e) {}
-    }
-
-    var pres = doc.find('a')
-    for (let mindex = 0; mindex < pres.length; mindex++) {
-      const pre = pres.eq(mindex)
-      try {
-        pre.after(pre.html()).remove()
-      } catch (e) {}
-    }
-
-    var processEmptyLine = function(idx, el) {
-      var $obj = $(this)
-      var originalText = $obj.text()
-      var img = $obj.find('img')
-      var brs = $obj.find('br')
-      if (originalText == '') {
-        ;(function() {
-          if (img.length) return
-          if (!brs.length) return
-          $obj.remove()
-        })()
-      }
-    }
-
-    var processListItem = function(idx, el) {
-      var $obj = $(this)
-      $obj.html($('<p></p>').append($obj.html()))
-    }
-
-    doc.find('li').each(processListItem)
-    // remove empty break line
-    doc.find('p').each(processEmptyLine)
-
-    var processBr = function(idx, el) {
-      var $obj = $(this)
-      if (!$obj.next().length) {
-        $obj.remove()
-      }
-    }
-
-    doc.find('br').each(processBr)
-    post.content = $('<div>')
-      .append(
-        "<section style='margin-left: 6px;margin-right: 6px;line-height: 1.75em;'>" +
-          doc.clone().html() +
-          '</section>'
-      )
-      .html()
-
-    console.log('post.content', post.content)
-    var inlineCssHTML = juice.inlineContent(
-      post.content,
-      `
-    /**
-    * common style
-    */
-
-   html, address,
-   blockquote,
-   body, dd, div,
-   dl, dt, fieldset, form,
-   frame, frameset,
-   h1, h2, h3, h4,
-   h5, h6, noframes,
-   ol, p, ul, center,
-   dir, hr, menu, pre   { display: block; unicode-bidi: embed }
-   li              { display: list-item }
-   head            { display: none }
-   table           { display: table }
-   tr              { display: table-row }
-   thead           { display: table-header-group }
-   tbody           { display: table-row-group }
-   tfoot           { display: table-footer-group }
-   col             { display: table-column }
-   colgroup        { display: table-column-group }
-   td, th          { display: table-cell }
-   caption         { display: table-caption }
-   th              { font-weight: bolder; text-align: center }
-   caption         { text-align: center }
-   body            { margin: 8px }
-   h1              { font-size: 2em; margin: .67em 0 }
-   h2              { font-size: 1.5em; margin: .75em 0 }
-   h3              { font-size: 1.17em; margin: .83em 0 }
-   h4, p,
-   blockquote, ul,
-   fieldset, form,
-   ol, dl, dir,
-   menu            { margin: 1.12em 0 }
-   h5              { font-size: .83em; margin: 1.5em 0 }
-   h6              { font-size: .75em; margin: 1.67em 0 }
-   h1, h2, h3, h4,
-   h5, h6, b,
-   strong          { font-weight: bolder }
-   blockquote      { margin-left: 40px; margin-right: 40px }
-   i, cite, em,
-   var, address    { font-style: italic }
-   pre, tt, code,
-   kbd, samp       { font-family: monospace }
-   pre             { white-space: pre }
-   button, textarea,
-   input, select   { display: inline-block }
-   big             { font-size: 1.17em }
-   small, sub, sup { font-size: .83em }
-   sub             { vertical-align: sub }
-   sup             { vertical-align: super }
-   table           { border-spacing: 2px; }
-   thead, tbody,
-   tfoot           { vertical-align: middle }
-   td, th, tr      { vertical-align: inherit }
-   s, strike, del  { text-decoration: line-through }
-   hr              { border: 1px inset }
-   ol, ul, dir,
-   menu, dd        { margin-left: 40px }
-   ol              { list-style-type: decimal }
-   ol ul, ul ol,
-   ul ul, ol ol    { margin-top: 0; margin-bottom: 0 }
-   u, ins          { text-decoration: underline }
-   br:before       { content: "\A"; white-space: pre-line }
-   center          { text-align: center }
-   :link, :visited { text-decoration: underline }
-   :focus          { outline: thin dotted invert }
-
-   /* Begin bidirectionality settings (do not change) */
-   BDO[DIR="ltr"]  { direction: ltr; unicode-bidi: bidi-override }
-   BDO[DIR="rtl"]  { direction: rtl; unicode-bidi: bidi-override }
-
-   *[DIR="ltr"]    { direction: ltr; unicode-bidi: embed }
-   *[DIR="rtl"]    { direction: rtl; unicode-bidi: embed }
-
-   @media print {
-     h1            { page-break-before: always }
-     h1, h2, h3,
-     h4, h5, h6    { page-break-after: avoid }
-     ul, ol, dl    { page-break-before: avoid }
-   }
-   h1,
-   h2,
-   h3,
-   h4,
-   h5,
-   h6 {
-     font-weight: bold;
-   }
-
-   h1 {
-     font-size: 1.25em;
-     line-height: 1.4em;
-   }
-
-   h2 {
-     font-size: 1.125em;
-   }
-
-   h3 {
-     font-size: 1.05em;
-   }
-
-   h4,
-   h5,
-   h6 {
-     font-size: 1em;
-     margin: 1em 0;
-   }
-
-    p {
-      color: rgb(51, 51, 51);
-      font-size: 15px;
-    }
-
-    li p {
-      margin: 0;
-    }
-   `
+    html = html.replace(
+      /<h(\d) (.*?)>(.*?)<\/h(\d)>/g,
+      '<h$1 $2><span class="prefix"></span><span class="content">$3</span><span class="suffix"></span></h$1>'
     )
-    console.log('inlineCssHTML new', inlineCssHTML)
-    post.content = inlineCssHTML
+    html = html.replace(/<blockquote/g, '<blockquote class="multiquote-1"')
+
+    html = html.replace(/\s<span class="inline/g, '&nbsp;<span class="inline')
+    html = html.replace(/svg><\/span>\s/g, 'svg></span>&nbsp;')
+    html = html.replace(/mjx-container/g, 'section')
+    html = html.replace(/class="mjx-solid"/g, 'fill="none" stroke-width="70"')
+    html = html.replace(/<mjx-assistive-mml.+?<\/mjx-assistive-mml>/g, '')
+
+    // console.log('id', basicStyle, markdownStyle, codeStyle, fontStyle)
+    const basicStyle = theme.basic
+    const markdownStyle = theme.theme.koala
+    const codeStyle = theme.code.atomOneDark
+    const fontStyle = theme.font
+    let res = ''
+    try {
+      res = juice.inlineContent(
+        html,
+        basicStyle + markdownStyle + codeStyle + fontStyle,
+        {
+          inlinePseudoElements: true,
+          preserveImportant: true,
+        }
+      )
+      console.log('res', res)
+      post.content = res
+      post.post_content = res
+    } catch (e) {
+      console.error('请检查 CSS 文件是否编写正确！')
+    }
   }
 }
 

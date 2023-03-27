@@ -17,6 +17,7 @@
     "js-md5": "^0.7.3",
     "juice": "^7.0.0",
     "remarkable": "^2.0.1",
-    "turndown": "^6.0.0"
+    "turndown": "^6.0.0",
+    "highlight.js": "^9.15.6"
   }
 }
