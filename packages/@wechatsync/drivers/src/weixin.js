@@ -318,8 +318,34 @@ export default class WeixinAdapter {
     ]
   }
 
+  async uploadimg2cdn(imgurl) {
+    var res = await $.ajax({
+      url:
+        'https://mp.weixin.qq.com/cgi-bin/uploadimg2cdn?lang=zh_CN&token=' +
+        weixinMetaCache.token +
+        '&t=' +
+        Math.random(),
+      type: 'POST',
+      dataType: 'JSON',
+      data: {
+        imgurl,
+        t: 'ajax-editor-upload-img',
+        token: weixinMetaCache.token,
+        lang: 'zh_CN',
+        f: 'json',
+        ajax: '1',
+      },
+    })
+
+    if (res.errcode != 0) {
+      throw new Error('图片上传失败' + imgurl)
+    }
+    console.log(res)
+    return res.url
+  }
+
   //预处理微信文章，使用nice编辑器文章生成模式 生成微信文章
-  preEditPost(post) {
+  async preEditPost(post) {
     console.log('preEditPost', post)
     const markdownArticle = post.markdownArticle
 
@@ -356,21 +382,39 @@ export default class WeixinAdapter {
     html = html.replace(/class="mjx-solid"/g, 'fill="none" stroke-width="70"')
     html = html.replace(/<mjx-assistive-mml.+?<\/mjx-assistive-mml>/g, '')
 
-    // console.log('id', basicStyle, markdownStyle, codeStyle, fontStyle)
     const basicStyle = theme.basic
     const markdownStyle = theme.theme.koala
     const codeStyle = theme.code.atomOneDark
     const fontStyle = theme.font
+    let style = basicStyle + markdownStyle + codeStyle + fontStyle
+
+    // 获取style图片列表
+    let styleImgsList = style.match(/url\((.+?)\)/g) ///url\((.+?)\)/g.exec(style)
+    const styleImgs = styleImgsList?.map(item => {
+      return item.replace(/url\((.+?)\)/g, '$1')
+    })
+    //去重styleImgs
+    const styleImgsSet = new Set(styleImgs)
+    //上传文件
+    const files = {}
+    for (let url of styleImgsSet) {
+      const imgurl = await this.uploadimg2cdn(url)
+      files[url] = imgurl
+    }
+    //替换style图片
+    for (let key in files) {
+      style = style.replace(key, files[key])
+    }
+
     let res = ''
     try {
-      res = juice.inlineContent(
-        html,
-        basicStyle + markdownStyle + codeStyle + fontStyle,
-        {
-          inlinePseudoElements: true,
-          preserveImportant: true,
-        }
-      )
+      res = juice.inlineContent(html, style, {
+        inlinePseudoElements: true,
+        preserveImportant: true,
+      })
+
+      //替换上传图片
+
       console.log('res', res)
       post.content = res
       post.post_content = res
