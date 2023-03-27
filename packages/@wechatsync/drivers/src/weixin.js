@@ -403,7 +403,7 @@ export default class WeixinAdapter {
     }
     //替换style图片
     for (let key in files) {
-      style = style.replace(key, files[key])
+      style = style.replace(new RegExp(key, 'g'), files[key])
     }
 
     let res = ''
