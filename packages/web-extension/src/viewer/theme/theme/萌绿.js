@@ -1,4 +1,6 @@
-export default `#nice {
+export default {
+  name: '萌绿',
+  theme: `#nice {
     line-height: 1.6;
     letter-spacing: .034em;
     color: rgb(63, 63, 63);
@@ -237,4 +239,5 @@ export default `#nice {
     display: inline-block;
     width:100%;
     margin-bottom: 0;
-  }`
+  }`,
+}

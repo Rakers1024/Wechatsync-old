@@ -107,13 +107,18 @@
     </div>
     <div id="article" style="position: relative" v-click-outside="hide">
       <!-- radio单选 -->
-      <el-radio-group v-model="theme">
-        <el-radio-button label="默认主题">默认主题</el-radio-button>
-        <el-radio-button label="重影">重影</el-radio-button>
+      <el-radio-group v-model="selectedTheme" @change="renderTheme">
+        <el-radio-button
+          :label="item.name"
+          v-for="item in allTheme.themeList"
+          :key="item.name"
+        >
+          {{ item.name }}
+        </el-radio-button>
       </el-radio-group>
       <div class="page" @mousemove="cleanNode" contenteditable="true">
         <h1 class="title" ref="title">{{ pageData.title }}</h1>
-        <div v-html="pageData.article" ref="viewport"></div>
+        <div v-if="showArticle" v-html="pageData.article" ref="viewport"></div>
       </div>
       <div class="page" id="incoming-page-placeholder">
         <div id="incoming-page-corner">
@@ -237,7 +242,9 @@ export default {
       allAccounts: [],
       currentArtitle: {},
       markdownOption: {},
-      theme: '默认主题',
+      allTheme: theme,
+      selectedTheme: theme.themeList[0].name,
+      showArticle: true,
     }
   },
   watch: {
@@ -262,6 +269,7 @@ export default {
     ClickOutside,
   },
   mounted() {
+    console.log('this.themeList', this.allTheme.themeList)
     var self = this
     window.onmessage = function(evt) {
       try {
@@ -482,6 +490,7 @@ export default {
 
     //主题渲染
     renderTheme() {
+      this.showArticle = false
       const post = this.pageData
       console.log('preEditPost', post)
       const markdownArticle = post.markdownArticle
@@ -519,13 +528,18 @@ export default {
       html = html.replace(/class="mjx-solid"/g, 'fill="none" stroke-width="70"')
       html = html.replace(/<mjx-assistive-mml.+?<\/mjx-assistive-mml>/g, '')
 
-      const basicStyle = theme.basic
-      const markdownStyle = theme.theme.koala
-      const codeStyle = theme.code.atomOneDark
-      const fontStyle = theme.font
+      const basicStyle = this.allTheme.basic
+      const markdownStyle =
+        this.allTheme.themeList.find(item => item.name == this.selectedTheme)
+          ?.theme || ''
+      console.log('this.allTheme.themeList', this.allTheme.themeList)
+      console.log('this.allTheme.themeList', this.allTheme.themeList)
+      console.log('markdownStyle', markdownStyle)
+      const codeStyle = this.allTheme.code.atomOneDark
+      const fontStyle = this.allTheme.font
       let style = basicStyle + markdownStyle + codeStyle + fontStyle
 
-      console.log('style', style)
+      // console.log('style', style)
 
       // 获取style图片列表
       // let styleImgsList = style.match(/url\((.+?)\)/g) ///url\((.+?)\)/g.exec(style)
@@ -558,6 +572,10 @@ export default {
         post.article = res
       } catch (e) {
         console.error('请检查 CSS 文件是否编写正确！', e)
+      } finally {
+        setTimeout(() => {
+          this.showArticle = true
+        }, 300)
       }
     },
   },
