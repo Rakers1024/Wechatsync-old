@@ -118,7 +118,7 @@
       </el-radio-group>
       <div class="page" @mousemove="cleanNode" contenteditable="true">
         <h1 class="title" ref="title">{{ pageData.title }}</h1>
-        <div v-if="showArticle" v-html="pageData.article" ref="viewport"></div>
+        <div v-html="pageData.article" ref="viewport"></div>
       </div>
       <div class="page" id="incoming-page-placeholder">
         <div id="incoming-page-corner">
@@ -244,7 +244,6 @@ export default {
       markdownOption: {},
       allTheme: theme,
       selectedTheme: theme.themeList[0].name,
-      showArticle: true,
     }
   },
   watch: {
@@ -490,7 +489,6 @@ export default {
 
     //主题渲染
     renderTheme() {
-      this.showArticle = false
       const post = this.pageData
       console.log('preEditPost', post)
       const markdownArticle = post.markdownArticle
@@ -572,10 +570,6 @@ export default {
         post.article = res
       } catch (e) {
         console.error('请检查 CSS 文件是否编写正确！', e)
-      } finally {
-        setTimeout(() => {
-          this.showArticle = true
-        }, 300)
       }
     },
   },

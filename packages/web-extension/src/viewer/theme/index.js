@@ -16,6 +16,11 @@ import font from './font'
 
 import 萌绿 from './theme/萌绿'
 import 科技蓝 from './theme/科技蓝'
+import 锤子便签 from './theme/锤子便签'
+import 草原绿 from './theme/草原绿'
+import 极简黑 from './theme/极简黑'
+import 萌粉 from './theme/萌粉'
+import 雁栖湖 from './theme/雁栖湖'
 
 export default {
   basic,
@@ -31,5 +36,5 @@ export default {
   // theme: {
   //   koala,
   // },
-  themeList: [萌绿, 科技蓝],
+  themeList: [萌绿, 科技蓝, 锤子便签, 草原绿, 极简黑, 萌粉, 雁栖湖],
 }
