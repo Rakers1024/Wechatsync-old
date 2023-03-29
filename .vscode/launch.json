@@ -17,6 +17,12 @@
       "type": "node-terminal"
     },
     {
+      "command": "yarn workspace markdown-nice watch",
+      "name": "nice watch",
+      "request": "launch",
+      "type": "node-terminal"
+    },
+    {
       "command": "yarn workspace web-extension prebuilt ; yarn workspace web-extension build",
       "name": "build extension",
       "request": "launch",
