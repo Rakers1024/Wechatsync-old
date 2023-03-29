@@ -87,7 +87,10 @@
     "templates.html",
     "autoformat.js",
     "inject.js",
-    "images/*"
+    "images/*",
+    "nice.html",
+    "static/*",
+    "workbox-v3.6.3/*"
   ],
   "background": {
     "scripts": [

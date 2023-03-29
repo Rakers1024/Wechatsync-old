@@ -61,7 +61,7 @@ module.exports = env => {
       new webpack.DefinePlugin({
         'process.env': {
           NODE_ENV: '"production"',
-          WECHAT_ENV: '"production"'
+          WECHAT_ENV: '"production"',
         },
       }),
       new ZipPlugin({
@@ -76,6 +76,9 @@ module.exports = env => {
     resolve: {
       alias: {
         vue: 'vue/dist/vue.js',
+      },
+      fallback: {
+        path: require.resolve('path-browserify'),
       },
     },
     plugins: [

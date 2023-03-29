@@ -118,7 +118,18 @@
       </el-radio-group>
       <div class="page" @mousemove="cleanNode" contenteditable="true">
         <h1 class="title" ref="title">{{ pageData.title }}</h1>
-        <div v-html="pageData.article" ref="viewport"></div>
+        <!-- <MarkdownNice /> -->
+        <!-- <div v-html="pageData.article" ref="viewport"></div> -->
+        <!-- iframe 读取当前浏览器插件下的index.html文件 -->
+        <iframe
+          id="niceIframe"
+          ref="niceIframe"
+          :src="niceIframeSrc"
+          frameborder="0"
+          width="100%"
+          height="100%"
+          style="position: absolute; top: 0; left: 0; z-index: 1"
+        />
       </div>
       <div class="page" id="incoming-page-placeholder">
         <div id="incoming-page-corner">
@@ -228,8 +239,14 @@ export const markdownParser = new MarkdownIt({
 
 import theme from './theme'
 import juice from 'juice'
+// import MarkdownNice from '../../../markdown-nice/lib/Lib'
+// Vue.use(MarkdownNice)
+
 export default {
   name: '',
+  // components: {
+  //   MarkdownNice,
+  // },
   data() {
     return {
       contentType: 'html',
@@ -244,6 +261,8 @@ export default {
       markdownOption: {},
       allTheme: theme,
       selectedTheme: theme.themeList[0].name,
+
+      niceIframeSrc: '',
     }
   },
   watch: {
@@ -267,8 +286,10 @@ export default {
   directives: {
     ClickOutside,
   },
+  created() {
+    this.niceIframeSrc = chrome.extension.getURL('nice.html')
+  },
   mounted() {
-    console.log('this.themeList', this.allTheme.themeList)
     var self = this
     window.onmessage = function(evt) {
       try {

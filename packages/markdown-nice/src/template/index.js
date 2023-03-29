@@ -1,7 +1,7 @@
 import custom from "./markdown/custom";
 import normal from "./markdown/normal";
 
-import content from "./content.md";
+// import content from "./content.md";
 
 import atomOneDark from "./code/atomOneDark";
 import atomOneLight from "./code/atomOneLight";
@@ -37,5 +37,5 @@ export default {
     macVs2015,
     macXcode,
   },
-  content,
+  content: "# Hello World",
 };

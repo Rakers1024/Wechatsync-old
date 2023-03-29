@@ -5,7 +5,7 @@ import markdownItDeflist from "markdown-it-deflist";
 import markdownItImplicitFigures from "markdown-it-implicit-figures";
 import markdownItTableOfContents from "markdown-it-table-of-contents";
 import markdownItRuby from "markdown-it-ruby";
-import markdownItImsize from "markdown-it-imsize";
+// import markdownItImsize from "markdown-it-imsize";
 
 import markdownItSpan from "./markdown-it-span";
 import markdownItTableContainer from "./markdown-it-table-container";
@@ -93,8 +93,8 @@ markdownParser
   .use(markdownItDeflist) // 定义列表
   .use(markdownItLiReplacer) // li 标签中加入 p 标签
   .use(markdownItImageFlow) // 横屏移动插件
-  .use(markdownItMultiquote) // 给多级引用加 class
-  .use(markdownItImsize);
+  .use(markdownItMultiquote); // 给多级引用加 class
+// .use(markdownItImsize);
 
 export const replaceStyle = (id, css) => {
   const style = document.getElementById(id);
