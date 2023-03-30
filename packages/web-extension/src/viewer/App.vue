@@ -106,20 +106,29 @@
       </svg>
     </div>
     <div id="article" style="position: relative" v-click-outside="hide">
-      <!-- radio单选 -->
-      <el-radio-group v-model="selectedTheme" @change="renderTheme">
-        <el-radio-button
-          :label="item.name"
-          v-for="item in allTheme.themeList"
-          :key="item.name"
+      <div class="setting">
+        <!-- radio单选 -->
+        <el-radio-group
+          class="theme"
+          v-model="selectedTheme"
+          @change="renderTheme"
         >
-          {{ item.name }}
-        </el-radio-button>
-      </el-radio-group>
+          <el-radio-button
+            :label="item.name"
+            v-for="item in allTheme.themeList"
+            :key="item.name"
+          >
+            {{ item.name }}
+          </el-radio-button>
+        </el-radio-group>
+        <div class="tool">
+          <el-button type="primary" @click="linkToFoot">链接转脚注</el-button>
+        </div>
+      </div>
       <div class="page" @mousemove="cleanNode" contenteditable="true">
         <h1 class="title" ref="title">{{ pageData.title }}</h1>
-        <MarkdownNiceVue />
-        <!-- <div v-html="pageData.article" ref="viewport"></div> -->
+        <!-- <MarkdownNiceVue /> -->
+        <div v-html="pageData.article" ref="viewport"></div>
         <!-- iframe 读取当前浏览器插件下的index.html文件 -->
         <!-- <iframe
           id="niceIframe"
@@ -204,6 +213,7 @@ var axios = require('axios')
 
 import MarkdownIt from 'markdown-it'
 import highlightjs from 'highlight.js'
+import markdownItLinkfoot from './tools/markdown-it-linkfoot'
 
 // 普通解析器，代码高亮用highlight
 export const markdownParser = new MarkdownIt({
@@ -237,15 +247,18 @@ export const markdownParser = new MarkdownIt({
   },
 })
 
+markdownParser.use(markdownItLinkfoot)
+
 import theme from './theme'
 import juice from 'juice'
-import MarkdownNiceVue from './tools/MarkdownNiceVue.vue'
+// import MarkdownNiceVue from './tools/MarkdownNiceVue.vue'
+import { parseLinkToFoot } from './tools/editorKeyEvents'
 
 export default {
   name: '',
-  components: {
-    MarkdownNiceVue,
-  },
+  // components: {
+  //   MarkdownNiceVue,
+  // },
   data() {
     return {
       contentType: 'html',
@@ -261,7 +274,7 @@ export default {
       allTheme: theme,
       selectedTheme: theme.themeList[0].name,
 
-      niceIframeSrc: '',
+      // niceIframeSrc: '',
     }
   },
   watch: {
@@ -286,7 +299,7 @@ export default {
     ClickOutside,
   },
   created() {
-    this.niceIframeSrc = chrome.extension.getURL('nice.html')
+    // this.niceIframeSrc = chrome.extension.getURL('nice.html')
   },
   mounted() {
     var self = this
@@ -517,8 +530,6 @@ export default {
 
       const parseHtml = markdownParser.render(markdownArticle)
 
-      console.log('parseHtml', parseHtml)
-
       //创建section标签
       const element = document.createElement('div')
       let section = document.createElement('section')
@@ -532,7 +543,6 @@ export default {
         item.setAttribute('data-tool', '诚哥博客')
       }
       let html = element.innerHTML
-      console.log('parseHtml html', html)
 
       html = html.replace(
         /<h(\d) (.*?)>(.*?)<\/h(\d)>/g,
@@ -550,9 +560,6 @@ export default {
       const markdownStyle =
         this.allTheme.themeList.find(item => item.name == this.selectedTheme)
           ?.theme || ''
-      console.log('this.allTheme.themeList', this.allTheme.themeList)
-      console.log('this.allTheme.themeList', this.allTheme.themeList)
-      console.log('markdownStyle', markdownStyle)
       const codeStyle = this.allTheme.code.atomOneDark
       const fontStyle = this.allTheme.font
       let style = basicStyle + markdownStyle + codeStyle + fontStyle
@@ -591,6 +598,14 @@ export default {
       } catch (e) {
         console.error('请检查 CSS 文件是否编写正确！', e)
       }
+    },
+
+    //
+    linkToFoot() {
+      this.pageData.markdownArticle = parseLinkToFoot(
+        this.pageData.markdownArticle
+      )
+      this.renderTheme()
     },
   },
 }
@@ -875,5 +890,12 @@ export default {
   100% {
     transform: rotate(360deg);
   }
+}
+
+.setting .theme {
+  padding: 5px;
+}
+.setting .tool {
+  padding: 5px;
 }
 </style>
