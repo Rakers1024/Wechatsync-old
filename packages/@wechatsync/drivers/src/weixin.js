@@ -1,40 +1,4 @@
-import MarkdownIt from 'markdown-it'
-import highlightjs from 'highlight.js'
-import theme from '../tools/weixin/template'
-
 var weixinMetaCache = null
-
-// 普通解析器，代码高亮用highlight
-export const markdownParser = new MarkdownIt({
-  html: true,
-  highlight: (str, lang) => {
-    if (lang === undefined || lang === '') {
-      lang = 'bash'
-    }
-    // 加上custom则表示自定义样式，而非微信专属，避免被remove pre
-    if (lang && highlightjs.getLanguage(lang)) {
-      try {
-        const formatted = highlightjs
-          .highlight(lang, str, true)
-          .value.replace(/\n/g, '<br/>') // 换行用br表示
-          .replace(/\s/g, '&nbsp;') // 用nbsp替换空格
-          .replace(/span&nbsp;/g, 'span ') // span标签修复
-        return (
-          '<pre class="custom"><code class="hljs">' +
-          formatted +
-          '</code></pre>'
-        )
-      } catch (e) {
-        console.log(e)
-      }
-    }
-    return (
-      '<pre class="custom"><code class="hljs">' +
-      markdownParser.utils.escapeHtml(str) +
-      '</code></pre>'
-    )
-  },
-})
 
 export default class WeixinAdapter {
   constructor() {
@@ -344,52 +308,13 @@ export default class WeixinAdapter {
     return res.url
   }
 
-  //预处理微信文章，使用nice编辑器文章生成模式 生成微信文章
   async preEditPost(post) {
     console.log('preEditPost', post)
-    const markdownArticle = post.markdownArticle
-
-    console.log('markdownArticle', markdownArticle)
-
-    const parseHtml = markdownParser.render(markdownArticle)
-
-    console.log('parseHtml', parseHtml)
-
-    //创建section标签
-    const element = document.createElement('div')
-    let section = document.createElement('section')
-    section.innerHTML = parseHtml
-    //设置id为id="nice"
-    section.setAttribute('id', 'nice')
-    element.appendChild(section)
-
-    const inner = element.children[0].children
-    for (const item of inner) {
-      item.setAttribute('data-tool', '诚哥博客')
-    }
-    let html = element.innerHTML
-    console.log('parseHtml html', html)
-
-    html = html.replace(
-      /<h(\d) (.*?)>(.*?)<\/h(\d)>/g,
-      '<h$1 $2><span class="prefix"></span><span class="content">$3</span><span class="suffix"></span></h$1>'
-    )
-    html = html.replace(/<blockquote/g, '<blockquote class="multiquote-1"')
-
-    html = html.replace(/\s<span class="inline/g, '&nbsp;<span class="inline')
-    html = html.replace(/svg><\/span>\s/g, 'svg></span>&nbsp;')
-    html = html.replace(/mjx-container/g, 'section')
-    html = html.replace(/class="mjx-solid"/g, 'fill="none" stroke-width="70"')
-    html = html.replace(/<mjx-assistive-mml.+?<\/mjx-assistive-mml>/g, '')
-
-    const basicStyle = theme.basic
-    const markdownStyle = theme.theme.koala
-    const codeStyle = theme.code.atomOneDark
-    const fontStyle = theme.font
-    let style = basicStyle + markdownStyle + codeStyle + fontStyle
+    let content = post.content
+    console.log('article', content)
 
     // 获取style图片列表
-    let styleImgsList = style.match(/url\((.+?)\)/g) ///url\((.+?)\)/g.exec(style)
+    let styleImgsList = content.match(/url\((http.+?)\)/g) ///url\((.+?)\)/g.exec(style)
     const styleImgs = styleImgsList?.map(item => {
       return item.replace(/url\((.+?)\)/g, '$1')
     })
@@ -403,24 +328,10 @@ export default class WeixinAdapter {
     }
     //替换style图片
     for (let key in files) {
-      style = style.replace(new RegExp(key, 'g'), files[key])
+      content = content.replace(new RegExp(key, 'g'), files[key])
     }
-
-    let res = ''
-    try {
-      res = juice.inlineContent(html, style, {
-        inlinePseudoElements: true,
-        preserveImportant: true,
-      })
-
-      //替换上传图片
-
-      console.log('res', res)
-      post.content = res
-      post.post_content = res
-    } catch (e) {
-      console.error('请检查 CSS 文件是否编写正确！')
-    }
+    post.content = content
+    post.post_content = content
   }
 }
 

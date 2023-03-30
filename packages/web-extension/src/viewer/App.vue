@@ -475,7 +475,7 @@ export default {
         var post = {}
         post.title = self.$refs.title.innerText
         post.content = originalHtml
-        post.inline_content = self.$refs.viewport.innerHTML
+        post.inline_content = originalHtml
         // post.markdown = self.currentArtitle.content;
         post.thumb = self.pageData.mainImage
         if (!post.thumb) {
@@ -493,7 +493,7 @@ export default {
         post.desc = self.pageData.description
         post.url = self.pageData.url
         post.markdownArticle = self.pageData.markdownArticle
-        console.log(post)
+        console.log('doSubmit', post)
         return post
       }
       var selectedAc = this.allAccounts.filter(a => {
@@ -567,10 +567,11 @@ export default {
       // console.log('style', style)
 
       // 获取style图片列表
-      // let styleImgsList = style.match(/url\((.+?)\)/g) ///url\((.+?)\)/g.exec(style)
-      // const styleImgs = styleImgsList?.map(item => {
-      //   return item.replace(/url\((.+?)\)/g, '$1')
-      // })
+      let styleImgsList = style.match(/url\((http.+?)\)/g) ///url\((.+?)\)/g.exec(style)
+      const styleImgs = styleImgsList?.map(item => {
+        return item.replace(/url\((.+?)\)/g, '$1')
+      })
+      post.styleImgs = styleImgs
       // //去重styleImgs
       // const styleImgsSet = new Set(styleImgs)
       // //上传文件
