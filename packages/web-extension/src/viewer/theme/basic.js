@@ -313,9 +313,7 @@ export default `/*默认样式，最佳实践*/
 
 #nice .footnote-num {
   display: inline;
-  width: 10%; /*神奇，50px就不可以*/
   background: none;
-  font-size: 80%;
   opacity: 0.6;
   line-height: 26px;
   font-family: ptima-Regular, Optima, PingFangSC-light, PingFangTC-light, 'PingFang SC', Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
@@ -324,13 +322,11 @@ export default `/*默认样式，最佳实践*/
 #nice .footnote-item p {
   display: inline;
   font-size: 14px;
-  width: 90%;
-  padding: 0px;
+  padding: 0 0 0 10px;
   margin: 0;
   line-height: 26px;
   color: black;
   word-break:break-all;
-  width: calc(100%-50)
 }
 
 #nice sub, sup {
