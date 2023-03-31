@@ -227,6 +227,23 @@ display: none;">
 
     console.log('newArticle', newArticle[0].outerHTML)
 
+    //标签列表获取
+    var tags = []
+    //带data-type="tag"的a标签列表 提取text和link
+    // var tagList = $article.querySelectorAll('a[data-type="tag"]')
+    var tagList = $article.find('a').filter(function() {
+      return $(this).attr('data-type') == 'tag'
+    })
+    console.log('linkTags tagList', tagList)
+    for (var i = 0; i < tagList.length; i++) {
+      var tag = {
+        name: tagList[i].innerText,
+        link: tagList[i].href,
+      }
+      tags.push(tag)
+    }
+    console.log('linkTags', tags)
+
     var pageData = {
       // article: $article[0].outerHTML, //旧版解析上传
       article: newArticle[0].outerHTML, //使用自定义的mardown转换为html的文章
@@ -239,6 +256,7 @@ display: none;">
       nextPage: ReaderArticleFinderJS.nextPageURL(),
       title: ReaderArticleFinderJS.articleTitle().replace(/ \- 诚哥博客$/, ''),
       rtl: !ReaderArticleFinderJS.articleIsLTR(),
+      linkTags: tags,
     }
 
     console.log(

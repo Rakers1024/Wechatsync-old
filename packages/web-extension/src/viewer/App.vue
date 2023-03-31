@@ -534,7 +534,7 @@ export default {
     renderTheme() {
       const post = this.pageData
       console.log('preEditPost', post)
-      const markdownArticle = post.markdownArticle
+      let markdownArticle = post.markdownArticle
 
       console.log('markdownArticle', markdownArticle)
 
@@ -565,6 +565,17 @@ export default {
       html = html.replace(/mjx-container/g, 'section')
       html = html.replace(/class="mjx-solid"/g, 'fill="none" stroke-width="70"')
       html = html.replace(/<mjx-assistive-mml.+?<\/mjx-assistive-mml>/g, '')
+
+      // //默认替换post.linkTags 如[{name: 'Vue3', link: 'https://www.chengzz.com/tag/vue3'}]
+      const linkTags = post.linkTags
+      if (linkTags && linkTags.length) {
+        linkTags.forEach(item => {
+          html = html.replace(
+            new RegExp(item.name, ''),
+            `<a href="${item.link}" target="_blank">${item.name}</a>`
+          )
+        })
+      }
 
       const basicStyle = this.allTheme.basic
       const markdownStyle =
@@ -618,10 +629,10 @@ export default {
       )
       this.renderTheme()
     },
-    markdownChange(){
-      console.log('markdownChange');
+    markdownChange() {
+      console.log('markdownChange')
       this.renderTheme()
-    }
+    },
   },
 }
 </script>
