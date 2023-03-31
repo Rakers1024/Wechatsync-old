@@ -128,7 +128,17 @@
       <div class="page" @mousemove="cleanNode" contenteditable="true">
         <h1 class="title" ref="title">{{ pageData.title }}</h1>
         <!-- <MarkdownNiceVue /> -->
-        <div v-html="pageData.article" ref="viewport"></div>
+        <div class="inputContent">
+          <el-input
+            class="markdown"
+            v-model="pageData.markdownArticle"
+            ref="markdown"
+            type="textarea"
+            :autosize="{ minRows: 300, maxRows: 2000 }"
+            @change="markdownChange"
+          ></el-input>
+          <div v-html="pageData.article" ref="viewport"></div>
+        </div>
         <!-- iframe 读取当前浏览器插件下的index.html文件 -->
         <!-- <iframe
           id="niceIframe"
@@ -608,6 +618,10 @@ export default {
       )
       this.renderTheme()
     },
+    markdownChange(){
+      console.log('markdownChange');
+      this.renderTheme()
+    }
   },
 }
 </script>
@@ -898,5 +912,10 @@ export default {
 }
 .setting .tool {
   padding: 5px;
+}
+.inputContent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 20px;
 }
 </style>
