@@ -128,7 +128,17 @@
       <div class="page" @mousemove="cleanNode" contenteditable="true">
         <h1 class="title" ref="title">{{ pageData.title }}</h1>
         <!-- <MarkdownNiceVue /> -->
-        <div v-html="pageData.article" ref="viewport"></div>
+        <div class="inputContent">
+          <el-input
+            class="markdown"
+            v-model="pageData.markdownArticle"
+            ref="markdown"
+            type="textarea"
+            :autosize="{ minRows: 300, maxRows: 2000 }"
+            @change="markdownChange"
+          ></el-input>
+          <div v-html="pageData.article" ref="viewport"></div>
+        </div>
         <!-- iframe 读取当前浏览器插件下的index.html文件 -->
         <!-- <iframe
           id="niceIframe"
@@ -524,7 +534,7 @@ export default {
     renderTheme() {
       const post = this.pageData
       console.log('preEditPost', post)
-      const markdownArticle = post.markdownArticle
+      let markdownArticle = post.markdownArticle
 
       console.log('markdownArticle', markdownArticle)
 
@@ -555,6 +565,17 @@ export default {
       html = html.replace(/mjx-container/g, 'section')
       html = html.replace(/class="mjx-solid"/g, 'fill="none" stroke-width="70"')
       html = html.replace(/<mjx-assistive-mml.+?<\/mjx-assistive-mml>/g, '')
+
+      // //默认替换post.linkTags 如[{name: 'Vue3', link: 'https://www.chengzz.com/tag/vue3'}]
+      const linkTags = post.linkTags
+      if (linkTags && linkTags.length) {
+        linkTags.forEach(item => {
+          html = html.replace(
+            new RegExp(item.name, ''),
+            `<a href="${item.link}" target="_blank">${item.name}</a>`
+          )
+        })
+      }
 
       const basicStyle = this.allTheme.basic
       const markdownStyle =
@@ -606,6 +627,10 @@ export default {
       this.pageData.markdownArticle = parseLinkToFoot(
         this.pageData.markdownArticle
       )
+      this.renderTheme()
+    },
+    markdownChange() {
+      console.log('markdownChange')
       this.renderTheme()
     },
   },
@@ -898,5 +923,10 @@ export default {
 }
 .setting .tool {
   padding: 5px;
+}
+.inputContent {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-gap: 20px;
 }
 </style>

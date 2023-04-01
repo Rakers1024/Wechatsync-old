@@ -629,11 +629,12 @@ body.telugu {
   }
 
   #article {
-    max-width: 800px;
+    max-width: 1200px;
     margin: 0 auto;
   }
   .ctrl {
-    margin-left: 405px;
+    margin-left: 605px;
+    z-index: 999;
   }
 
   /* Readable margins. */
@@ -652,8 +653,8 @@ body.telugu {
     /* We don't want the lines seperating pages to extend beyond the primary text column. */
     padding-left: 0px;
     padding-right: 0px;
-    margin-left: 70px;
-    margin-right: 70px;
+    margin-left: 20px;
+    margin-right: 20px;
   }
 }
 

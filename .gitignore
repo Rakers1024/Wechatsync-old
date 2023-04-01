@@ -10,3 +10,4 @@ yarn-error.log
 dist
 zip
 package-json.lock
+thumb/thumb
