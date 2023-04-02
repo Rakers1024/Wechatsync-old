@@ -14,6 +14,7 @@ import xcode from './code/xcode'
 import basic from './basic'
 import font from './font'
 
+import 默认 from './theme/默认'
 import 萌绿 from './theme/萌绿'
 import 科技蓝 from './theme/科技蓝'
 import 锤子便签 from './theme/锤子便签'
@@ -36,5 +37,5 @@ export default {
   // theme: {
   //   koala,
   // },
-  themeList: [萌绿, 科技蓝, 锤子便签, 草原绿, 极简黑, 萌粉, 雁栖湖],
+  themeList: [萌绿, 默认, 科技蓝, 锤子便签, 草原绿, 极简黑, 萌粉, 雁栖湖],
 }
