@@ -213,7 +213,8 @@ export default class WeixinAdapter {
     //file.src是https://mmbiz.qpic.cn或者http://mmbiz.qpic.cn开头就不需要上传了
     if (
       file.src.indexOf('https://mmbiz.qpic.cn') == 0 ||
-      file.src.indexOf('https://mmbiz.qpic.cn') == 0
+      file.src.indexOf('https://mmbiz.qpic.cn') == 0 ||
+      file.src.indexOf('undefined') == 0
     ) {
       return [
         {
@@ -379,14 +380,14 @@ export default class WeixinAdapter {
     appmsgList.forEach(item => {
       item.publish_info = JSON.parse(item.publish_info)
     })
-    appmsgList.map(item => item.publish_info.appmsgex[0])
+    appmsgList = appmsgList.map(item => item.publish_info.appmsgex[0])
     console.log('appmsgList', appmsgList)
 
-    //推荐文章
-    let recommend = ''
-    // appmsgList.forEach(item => {})
+    //只需要3条数据
+    appmsgList = appmsgList.slice(0, 3)
 
-    recommend = `<section class="_editor" data-support="96编辑器" data-style-id="28724" style="margin-bottom: unset;">
+    //推荐文章
+    let recommend = `<section style="margin-bottom: unset;">
     <section style="margin-top: 10px; margin-bottom: 15px;">
         <section style="margin-top: 10px; margin-bottom: 15px; text-align: left;">
             <section style="display: flex; justify-content: space-between; align-items:center;">
@@ -396,79 +397,109 @@ export default class WeixinAdapter {
                     <p style="text-align: center; letter-spacing: 2px;"><strong>往期回顾</strong></p>
                 </section>
                 <section style="width:30%;height:2px;background-color:#618ac9;" data-width="30%"><br></section>
-            </section>
-            <section style="margin-top: 15px;">
-                <section
-                    style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
-                    <section style="display: flex; justify-content:center;align-items:center;">
-                        <section style="width:28%;" data-width="28%"><img
-                                src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczz4RZx7kGLKV5qKjCYmPGvfjoxMFhuER2NruN6erZZvOwUssaAtNoE4g/0?wx_fmt=jpeg"
-                                style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
-                                data-w="202"></section>
-                        <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
-                            <section>
-                                <p style="letter-spacing: 2px;"><span
-                                        style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
-                            </section>
-                        </section>
-                    </section>
-                </section>
-            </section>
-            <section class="_li" style="margin-top: 10px;">
-                <section
-                    style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
-                    <section style="display: flex; justify-content:center;align-items:center;">
-                        <section style="width:28%;" data-width="28%"><img
-                                src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczzapyUEe8UofteSryiaHLottaQeOBIHLpst2sG0N7lqBiaY8zYIuzk5Rqg/0?wx_fmt=jpeg"
-                                style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
-                                data-w="202"></section>
-                        <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
-                            <section>
-                                <p style="letter-spacing: 2px;"><span
-                                        style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
-                            </section>
-                        </section>
-                    </section>
-                </section>
-            </section>
-            <section class="_li" style="margin-top: 10px;">
-                <section
-                    style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
-                    <section style="display: flex; justify-content:center;align-items:center;">
-                        <section style="width:28%;" data-width="28%"><img
-                                src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczzib5SWgfevojkdtrkVfuhVLrfqZqlVSchf1Gvares8VwviaEdbWbdPDUQ/0?wx_fmt=jpeg"
-                                style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
-                                data-w="202"></section>
-                        <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
-                            <section>
-                                <p style="letter-spacing: 2px;"><span
-                                        style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
-                            </section>
-                        </section>
-                    </section>
-                </section>
-            </section>
-        </section>
-    </section>
-</section>`
-
-    //juice.inlineContent recommend
-    recommend = juice.inlineContent(recommend, '', {
-      //压缩代码
-      preserveMediaQueries: true,
-      preserveFontFaces: true,
-      preserveKeyFrames: true,
-      preserveImportant: true,
-      preserveWidths: true,
-      preserveHeights: true,
+            </section>`
+    appmsgList.forEach((item, index) => {
+      recommend += `<section ${
+        index == 0
+          ? 'style="margin-top: 15px;"'
+          : 'class="_li" style="margin-top: 10px;"'
+      }>
+      <section
+          style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
+          <a target="_blank" href="${item.link}" textvalue="${
+        item.title
+      }" linktype="text" imgurl="" imgdata="null" data-itemshowtype="0" tab="innerlink">
+          <section style="display: flex; justify-content:center;align-items:center;">
+              <section style="width:28%;" data-width="28%"><img
+                      src="${item.cover}"
+                      style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
+                      data-w="202"></section>
+              <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
+                  <section>
+                      <p style="letter-spacing: 2px;"><span
+                              style="font-size: 15px;">${item.title}</span></p>
+                  </section>
+              </section>
+          </section>
+          </a>
+      </section>
+  </section>`
     })
+    recommend += `</section></section></section>`
+
+    //     recommend = `<section style="margin-bottom: unset;">
+    //     <section style="margin-top: 10px; margin-bottom: 15px;">
+    //         <section style="margin-top: 10px; margin-bottom: 15px; text-align: left;">
+    //             <section style="display: flex; justify-content: space-between; align-items:center;">
+    //                 <section style="width:30%;height:2px;background-color:#618ac9;" data-width="30%"><br></section>
+    //                 <section
+    //                     style="background-color: rgb(229, 243, 252); padding: 5px 20px; display: inline-block; color: rgb(95, 149, 197); box-sizing: border-box;">
+    //                     <p style="text-align: center; letter-spacing: 2px;"><strong>往期回顾</strong></p>
+    //                 </section>
+    //                 <section style="width:30%;height:2px;background-color:#618ac9;" data-width="30%"><br></section>
+    //             </section>
+    //             <section style="margin-top: 15px;">
+    //                 <section
+    //                     style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
+    //                     <section style="display: flex; justify-content:center;align-items:center;">
+    //                         <section style="width:28%;" data-width="28%"><img
+    //                                 src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczz4RZx7kGLKV5qKjCYmPGvfjoxMFhuER2NruN6erZZvOwUssaAtNoE4g/0?wx_fmt=jpeg"
+    //                                 style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
+    //                                 data-w="202"></section>
+    //                         <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
+    //                             <section>
+    //                                 <p style="letter-spacing: 2px;"><span
+    //                                         style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
+    //                             </section>
+    //                         </section>
+    //                     </section>
+    //                 </section>
+    //             </section>
+    //             <section class="_li" style="margin-top: 10px;">
+    //                 <section
+    //                     style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
+    //                     <section style="display: flex; justify-content:center;align-items:center;">
+    //                         <section style="width:28%;" data-width="28%"><img
+    //                                 src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczzapyUEe8UofteSryiaHLottaQeOBIHLpst2sG0N7lqBiaY8zYIuzk5Rqg/0?wx_fmt=jpeg"
+    //                                 style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
+    //                                 data-w="202"></section>
+    //                         <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
+    //                             <section>
+    //                                 <p style="letter-spacing: 2px;"><span
+    //                                         style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
+    //                             </section>
+    //                         </section>
+    //                     </section>
+    //                 </section>
+    //             </section>
+    //             <section class="_li" style="margin-top: 10px;">
+    //                 <section
+    //                     style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
+    //                     <section style="display: flex; justify-content:center;align-items:center;">
+    //                         <section style="width:28%;" data-width="28%"><img
+    //                                 src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczzib5SWgfevojkdtrkVfuhVLrfqZqlVSchf1Gvares8VwviaEdbWbdPDUQ/0?wx_fmt=jpeg"
+    //                                 style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
+    //                                 data-w="202"></section>
+    //                         <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
+    //                             <section>
+    //                                 <p style="letter-spacing: 2px;"><span
+    //                                         style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
+    //                             </section>
+    //                         </section>
+    //                     </section>
+    //                 </section>
+    //             </section>
+    //         </section>
+    //     </section>
+    // </section>`
+
+    //格式化recommend 去换行等
+    recommend = recommend.replace(/>[\n][ ]*/g, '>')
+
     console.log('recommend', recommend)
 
     //拼推荐文章
     content = content + '<br/><br/>' + recommend
-
-    //去除换行空格
-    // content = content.replace(/[\r\n][ ]*/g, '')
 
     post.content = content
     post.post_content = content

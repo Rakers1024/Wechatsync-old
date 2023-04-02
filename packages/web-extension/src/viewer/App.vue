@@ -540,6 +540,8 @@ export default {
 
       const parseHtml = markdownParser.render(markdownArticle)
 
+      console.log('parseHtml', parseHtml)
+
       //创建section标签
       const element = document.createElement('div')
       let section = document.createElement('section')
@@ -553,6 +555,8 @@ export default {
         item.setAttribute('data-tool', '诚哥博客')
       }
       let html = element.innerHTML
+
+      console.log('html', html)
 
       html = html.replace(
         /<h(\d) (.*?)>(.*?)<\/h(\d)>/g,
