@@ -185,7 +185,73 @@ export default class ToutiaoAdapter {
     img.attr('web_uri', source.images[0].origin_web_uri)
   }
   //   <img class="" src="http://p2.pstatp.com/large/pgc-image/bc0a9fc8e595453083d85deb947c3d6e" data-ic="false" data-ic-uri="" data-height="1333" data-width="1000" image_type="1" web_uri="pgc-image/bc0a9fc8e595453083d85deb947c3d6e" img_width="1000" img_height="1333"></img>
-  addPromotion(post) {
+
+  //https://mp.toutiao.com/mp/agw/creator_center/list?type=0&status=2&start_cursor=0&end_cursor=0&total_end_cursor=0&size=10&mode=2&need_stat=true&wenda_type=1&page_time=%7B%22index%22%3A1%2C%22time_stamp%22%3A0%7D&filter_params=%7B%22search_word%22%3A%22%22%2C%22source%22%3A0%7D&wtt_need_comment=true&app_id=1231
+  async creator_center_list() {
+    var res = await $.ajax({
+      url: 'https://mp.toutiao.com/mp/agw/creator_center/list',
+      type: 'GET',
+      dataType: 'JSON',
+      headers: {
+        accept: '*/*',
+      },
+      data: {
+        type: 0,
+        status: 2,
+        start_cursor: 0,
+        end_cursor: 0,
+        total_end_cursor: 0,
+        size: 10,
+        mode: 2,
+        need_stat: true,
+        wenda_type: 1,
+        page_time: '{"index":1,"time_stamp":0}',
+        filter_params: '{"search_word":"","source":0}',
+        wtt_need_comment: true,
+        app_id: 1231,
+      },
+    })
+    console.log('creator_center_list', res)
+    return res
+  }
+
+  async addPromotion(post) {
+    //添加往期回顾
+    const data = await this.creator_center_list()
+    if (data.code == 0) {
+      var pressList = data.contents.map(item => item.article_attr)
+      console.log('pressList', pressList)
+
+      //只需要前三篇
+      pressList = pressList.slice(0, 3)
+
+      let recommend = `<section>
+      <section style="margin:10px 0px;">
+          <section
+              style="margin-left: 15px; background-color: rgb(229, 243, 252); padding: 5px 15px 8px; color: rgb(0, 105, 174); display: inline-block; box-sizing: border-box;">
+              <p style="letter-spacing: 2px;">往期回顾</p>
+          </section>
+          <section
+              style="margin-top:-7px;border:solid 1px #618ac9;border-left:none;border-right:none;padding:5px 10px 10px;transform: rotateZ(0deg);-webkit-transform: rotateZ(0deg);-moz-transform: rotateZ(0deg);-ms-transform: rotateZ(0deg);-o-transform: rotateZ(0deg);">`
+
+      pressList.forEach(item => {
+        recommend += `<p><span style="letter-spacing: 1.5px;"><span
+        style="color: #618AC9; --tt-darkmode-color: #618AC9;">◆<syl-inline __syl_tag="true" contenteditable="false"
+            draggable="true">
+            <templ style="display: none;"><a class="pgc-link" data-content="mp" data-source="innerLink"
+                    href='https://www.toutiao.com/i${item.gid}/' rel="noopener noreferrer"
+                    target="_blank">${item.rich_title}</a></templ>
+        </syl-inline></span></span><br></p>`
+      })
+
+      recommend += `</section></section></section>`
+
+      //格式化recommend 去换行等
+      recommend = recommend.replace(/>[\n][ ]*/g, '>')
+
+      post.content = post.content.trim() + `${recommend}`
+    }
+
     var sharcode = `
     <blockquote>
     <br>版权声明：本文为「<a href="https://www.chengzz.com" class="external" target="_blank">诚哥博客</a>」的原创文章，遵循CC 4.0 BY-SA版权协议，转载请附上原文出处链接及本声明。
