@@ -1,5 +1,3 @@
-console.log('page.js', ReaderArticleFinderJS, 'Readability', Readability)
-
 function initPageFetch(isForceShow) {
   if ($('#syncd-pannel').length == 0)
     $('body').append(`
@@ -453,7 +451,7 @@ chrome.extension.onRequest.addListener(function(request, sender, sendResponse) {
 
 // window.frames['uchome-ifrHtmlEditor'].window.frames['HtmlEditor'].document.body.innerHTML
 // window.onload = function() {
-console.log('discuz_cache')
+// console.log('discuz_cache')
 if (
   window.location.href.indexOf('loaddraft') > -1 ||
   (document.referrer && document.referrer.indexOf('loaddraft') > -1)
@@ -507,6 +505,6 @@ if (
     setTimeout(loop, 500)
   })()
 } else {
-  console.log('skip')
+  // console.log('skip')
 }
 // }

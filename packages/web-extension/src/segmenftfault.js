@@ -1,7 +1,7 @@
 console.log('segmenftfault')
 function testFunc() {
   console.log('testFunc for segmenftfault')
-  window.onmessage = function (evt) {
+  window.onmessage = function(evt) {
     if (evt.origin.indexOf('chrome-extension://') > -1) {
       console.log('from extension', evt)
       var action = JSON.parse(evt.data)
@@ -12,7 +12,9 @@ function testFunc() {
             for (var k in action.data) {
               fData.append(k, action.data[k])
             }
-            var url = action.url || 'https://mp.toutiao.com/mp/agw/article/publish?source=mp&type=article';
+            var url =
+              action.url ||
+              'https://mp.toutiao.com/mp/agw/article/publish?source=mp&type=article'
             var areq = await window.fetch(url, {
               headers: {},
               referrer: 'https://mp.toutiao.com/profile_v4/graphic/publish',
@@ -21,7 +23,7 @@ function testFunc() {
               method: 'POST',
               mode: 'cors',
               credentials: 'include',
-            });
+            })
             // var res = await areq.json();
             console.log(areq)
             window.parent.postMessage(
@@ -42,7 +44,7 @@ function testFunc() {
               '*'
             )
           }
-        })();
+        })()
       }
 
       if (action.type == 'sendPost') {
@@ -91,10 +93,10 @@ function testFunc() {
 //     type: 'sendPost',
 //     data: {}
 // }), "*")
-setTimeout(function () {
+setTimeout(function() {
   var script = document.createElement('script')
   script.type = 'text/javascript'
   script.innerHTML = testFunc.toString() + '; ' + testFunc.name + '();'
   document.head.appendChild(script)
-  console.log('injject')
+  // console.log('injject')
 }, 50)

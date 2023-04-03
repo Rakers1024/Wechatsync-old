@@ -1,6 +1,6 @@
 // console.log('segmenftfault')
 function testFunc() {
-  console.log('api ready')
+  // console.log('api ready')
   var poster = {
     versionNumber: 1001,
     dev: process.env.WECHAT_ENV === 'development',
@@ -116,7 +116,7 @@ setTimeout(function() {
     ' })();'
   document.head.appendChild(script)
   document.head.removeChild(script)
-  console.log('injject')
+  // console.log('injject')
 }, 50)
 
 var allAccounts = []
