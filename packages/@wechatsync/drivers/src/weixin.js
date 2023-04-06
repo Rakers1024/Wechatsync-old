@@ -372,6 +372,13 @@ export default class WeixinAdapter {
       '<img src="http://mmbiz.qlogo.cn/mmbiz_gif/bL2iaicTYdZn4WjxEos6UL2LJsTlwqC6diapaqeWs5eyDOuD2icc6WcTjlQj3VQWGNr8QapbnBrMQLSDC2siaEYyGSw/0?wx_fmt=gif" style="display:block;width:100%;" data-width="100%"/>' +
       content
 
+    //公众号卡片
+    content =
+      content +
+      `<section class="mp_profile_iframe_wrp custom_select_card_wrp">
+    <mp-common-profile contenteditable="false" class="mpprofile js_uneditable custom_select_card mp_profile_iframe" data-pluginname="mpprofile" data-weui-theme="light" data-id="Mzg5NTg2NTc4MA==" data-headimg="http://mmbiz.qpic.cn/mmbiz_png/asU9BglPP53OVnxUgfMlO5cMvrKP57ogq97tSFuqciaibbz8WGJnZCK4CC2ibItOfPYicXqWRdiaiamrOdApTL9YPlfQ/0?wx_fmt=png" data-nickname="Chengzz技术与开源分享" data-alias="" data-signature="诚哥博客公众号，诚哥博客是专门用于分享技术和分享开源技术资源的博客平台，欢迎各大人士关注公众号学习技术内容和知识！" data-from="0" data-is_biz_ban="0"></mp-common-profile>
+  </section>`
+
     //获取之前发布文章列表
     const appmsgpublish = await this.appmsgpublish()
     console.log('appmsgpublish2', appmsgpublish)
@@ -427,72 +434,6 @@ export default class WeixinAdapter {
     })
     recommend += `</section></section></section>`
 
-    //     recommend = `<section style="margin-bottom: unset;">
-    //     <section style="margin-top: 10px; margin-bottom: 15px;">
-    //         <section style="margin-top: 10px; margin-bottom: 15px; text-align: left;">
-    //             <section style="display: flex; justify-content: space-between; align-items:center;">
-    //                 <section style="width:30%;height:2px;background-color:#618ac9;" data-width="30%"><br></section>
-    //                 <section
-    //                     style="background-color: rgb(229, 243, 252); padding: 5px 20px; display: inline-block; color: rgb(95, 149, 197); box-sizing: border-box;">
-    //                     <p style="text-align: center; letter-spacing: 2px;"><strong>往期回顾</strong></p>
-    //                 </section>
-    //                 <section style="width:30%;height:2px;background-color:#618ac9;" data-width="30%"><br></section>
-    //             </section>
-    //             <section style="margin-top: 15px;">
-    //                 <section
-    //                     style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
-    //                     <section style="display: flex; justify-content:center;align-items:center;">
-    //                         <section style="width:28%;" data-width="28%"><img
-    //                                 src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczz4RZx7kGLKV5qKjCYmPGvfjoxMFhuER2NruN6erZZvOwUssaAtNoE4g/0?wx_fmt=jpeg"
-    //                                 style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
-    //                                 data-w="202"></section>
-    //                         <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
-    //                             <section>
-    //                                 <p style="letter-spacing: 2px;"><span
-    //                                         style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
-    //                             </section>
-    //                         </section>
-    //                     </section>
-    //                 </section>
-    //             </section>
-    //             <section class="_li" style="margin-top: 10px;">
-    //                 <section
-    //                     style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
-    //                     <section style="display: flex; justify-content:center;align-items:center;">
-    //                         <section style="width:28%;" data-width="28%"><img
-    //                                 src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczzapyUEe8UofteSryiaHLottaQeOBIHLpst2sG0N7lqBiaY8zYIuzk5Rqg/0?wx_fmt=jpeg"
-    //                                 style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
-    //                                 data-w="202"></section>
-    //                         <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
-    //                             <section>
-    //                                 <p style="letter-spacing: 2px;"><span
-    //                                         style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
-    //                             </section>
-    //                         </section>
-    //                     </section>
-    //                 </section>
-    //             </section>
-    //             <section class="_li" style="margin-top: 10px;">
-    //                 <section
-    //                     style="border-width: 2px; border-style: solid; border-color: rgb(219, 234, 244); box-sizing: border-box;">
-    //                     <section style="display: flex; justify-content:center;align-items:center;">
-    //                         <section style="width:28%;" data-width="28%"><img
-    //                                 src="https://mmbiz.qpic.cn/sz_mmbiz_jpg/6zIV1e6ocLBZiaBkuZMibMhvwd49n7zczzib5SWgfevojkdtrkVfuhVLrfqZqlVSchf1Gvares8VwviaEdbWbdPDUQ/0?wx_fmt=jpeg"
-    //                                 style="display: block; width: auto;" alt="" class="" data-ratio="0.7772277227722773"
-    //                                 data-w="202"></section>
-    //                         <section style="width: 82%; padding: 5px 10px; box-sizing: border-box;" data-width="82%">
-    //                             <section>
-    //                                 <p style="letter-spacing: 2px;"><span
-    //                                         style="font-size: 15px;">一天涨了1000万的粉，《新闻联播》为什么这么牛？</span></p>
-    //                             </section>
-    //                         </section>
-    //                     </section>
-    //                 </section>
-    //             </section>
-    //         </section>
-    //     </section>
-    // </section>`
-
     //格式化recommend 去换行等
     recommend = recommend.replace(/>[\n][ ]*/g, '>')
 
@@ -500,6 +441,9 @@ export default class WeixinAdapter {
 
     //拼推荐文章
     content = content + '<br/><br/>' + recommend
+
+    //格式化content 去换行等
+    content = content.replace(/>[\n][ ]*/g, '>')
 
     post.content = content
     post.post_content = content
