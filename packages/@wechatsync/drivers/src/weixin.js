@@ -375,6 +375,7 @@ export default class WeixinAdapter {
     //公众号卡片
     content =
       content +
+      '<br/>' +
       `<section class="mp_profile_iframe_wrp custom_select_card_wrp">
     <mp-common-profile contenteditable="false" class="mpprofile js_uneditable custom_select_card mp_profile_iframe" data-pluginname="mpprofile" data-weui-theme="light" data-id="Mzg5NTg2NTc4MA==" data-headimg="http://mmbiz.qpic.cn/mmbiz_png/asU9BglPP53OVnxUgfMlO5cMvrKP57ogq97tSFuqciaibbz8WGJnZCK4CC2ibItOfPYicXqWRdiaiamrOdApTL9YPlfQ/0?wx_fmt=png" data-nickname="Chengzz技术与开源分享" data-alias="" data-signature="诚哥博客公众号，诚哥博客是专门用于分享技术和分享开源技术资源的博客平台，欢迎各大人士关注公众号学习技术内容和知识！" data-from="0" data-is_biz_ban="0"></mp-common-profile>
   </section>`
@@ -440,7 +441,51 @@ export default class WeixinAdapter {
     console.log('recommend', recommend)
 
     //拼推荐文章
-    content = content + '<br/><br/>' + recommend
+    content = content + '<br/>' + recommend
+
+    //引导点赞
+    let like = `<section>
+    <section style="text-align: center;margin:10px 0px 10px;">
+        <section style="display: flex;justify-content:space-between;align-items:center;" class="">
+            <section class="">
+                <p style="width: 1.5em;margin:0px 0px 0px 10px;">
+                    <img src="http://mmbiz.qlogo.cn/mmbiz_gif/Ljib4So7yuWiaWs5g9QGias3uHL9Uf0LibiaBDEU5hJAFfap4mBBAnI4BIic2GAuYgDwUzqwIb9wicGiaCyopAyJEKapgA/0?wx_fmt=gif" style="display: block; width: 1.5em; height: auto;" alt=""/>
+                </p>
+                <p style="font-size: 15px; letter-spacing: 2px;">
+                    <span style="color: #5e5e5e;"><strong>点分享</strong></span>
+                </p>
+            </section>
+            <section style="margin-left:10px;">
+                <p style="width: 1.5em;margin:0px 0px 0px 10px;">
+                    <img src="http://mmbiz.qlogo.cn/mmbiz_gif/Ljib4So7yuWiaWs5g9QGias3uHL9Uf0LibiaBRJ4tRlk9QKMxMAMticVia5ia8bcewCtM3W67zSrFPyjHuSKmeESESE1Ig/0?wx_fmt=gif" style="display: block; width: 1.5em; height: auto;" alt=""/>
+                </p>
+                <p style="font-size: 15px; letter-spacing: 2px;">
+                    <span style="color: #5e5e5e;"><strong>点收藏</strong></span>
+                </p>
+            </section>
+            <section style="margin-left:auto;">
+                <p style="width: 1.5em;margin:0px 0px 0px 10px;">
+                    <img src="http://mmbiz.qlogo.cn/mmbiz_gif/Ljib4So7yuWiaWs5g9QGias3uHL9Uf0LibiaBnTO2pb7hEqNd7bAykePEibP0Xw7mJTJ7JnFkHuQR9vHE7tNJyHIibodA/0?wx_fmt=gif" style="display: block; width: 1.5em; height: auto;" alt=""/>
+                </p>
+                <p style="font-size: 15px; letter-spacing: 2px;">
+                    <span style="color: #5e5e5e;"><strong>点点赞</strong></span>
+                </p>
+            </section>
+            <section style="margin-left:10px;">
+                <p style="width: 1.5em;margin:0px 0px 0px 10px;">
+                    <img src="http://mmbiz.qlogo.cn/mmbiz_gif/Ljib4So7yuWiaWs5g9QGias3uHL9Uf0LibiaBhibuWXia5pNqBfUReATI6GO6sYibzMvj8ibQM6rOo2ULshCrbaM0mJYEqw/0?wx_fmt=gif" style="display: block; width: 1.5em; height: auto;" alt=""/>
+                </p>
+                <p style="font-size: 15px; letter-spacing: 2px;">
+                    <span style="color: #5e5e5e;"><strong>点在看</strong></span>
+                </p>
+            </section>
+        </section>
+    </section>
+</section>`
+
+    //格式化like 去换行等
+    like = like.replace(/>[\n][ ]*/g, '>')
+    content = content + '<br/>' + like
 
     //格式化content 去换行等
     content = content.replace(/>[\n][ ]*/g, '>')
