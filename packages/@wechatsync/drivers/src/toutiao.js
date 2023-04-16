@@ -249,6 +249,9 @@ export default class ToutiaoAdapter {
       //格式化recommend 去换行等
       recommend = recommend.replace(/>[\n][ ]*/g, '>')
 
+      //格式化content 去换行等
+      post.content = post.content.replace(/>[\n][ ]*/g, '>')
+
       post.content = post.content.trim() + `${recommend}`
     }
 

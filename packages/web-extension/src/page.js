@@ -137,11 +137,11 @@ display: none;">
   }
 
   async function adoptableArticle() {
-    try {
-      var $reader = getReadabilityObj()
-    } catch (e) {
-      console.error('Readability.error', e)
-    }
+    // try {
+    //   var $reader = getReadabilityObj()
+    // } catch (e) {
+    //   console.error('Readability.error', e)
+    // }
     var $article = $(ReaderArticleFinderJS.adoptableArticle().outerHTML)
     /*补全绝对路径链接*/
     $article.find('a').each(function(idx, a) {
