@@ -44,7 +44,6 @@ display: none;">
 
   var isInDom = $('.wechatsync-viewer').length
   if (!isInDom) {
-    console.log('add viwer')
     var widgetDom = document.createElement('div'),
       widgetRoot = widgetDom.createShadowRoot
         ? widgetDom.createShadowRoot()
@@ -125,28 +124,10 @@ display: none;">
     //删除toolbars
     const toolbars = doc.querySelectorAll('.code-toolbar .toolbar')
     for (let toolbar of toolbars) toolbar.remove()
-    console.log(doc)
-
-    console.log(
-      'aaa',
-      new Readability(doc, {
-        // debug: true,
-        serializer: doc => {
-          console.log('serializer', doc)
-
-          const readabilityPage1 = doc.querySelector('#readability-page-1')
-          const contentstart = doc.querySelector('#contentstart')
-          readabilityPage1.innerHTML = contentstart.innerHTML
-          return doc.innerHTML
-        },
-      }).parse()
-    )
 
     return new Readability(doc, {
       // debug: true,
       serializer: doc => {
-        console.log('serializer', doc)
-
         const readabilityPage1 = doc.querySelector('#readability-page-1')
         const contentstart = doc.querySelector('#contentstart')
         readabilityPage1.innerHTML = contentstart.innerHTML
@@ -155,15 +136,13 @@ display: none;">
     }).parse()
   }
 
-  function adoptableArticle() {
+  async function adoptableArticle() {
     try {
       var $reader = getReadabilityObj()
-      console.log('adoptableArticle', $reader)
     } catch (e) {
-      console.log('Readability.error', e)
+      console.error('Readability.error', e)
     }
     var $article = $(ReaderArticleFinderJS.adoptableArticle().outerHTML)
-    console.log('$article', $article)
     /*补全绝对路径链接*/
     $article.find('a').each(function(idx, a) {
       a.setAttribute('href', a.href)
@@ -172,7 +151,6 @@ display: none;">
       }
     })
     $article.find('img').each(function(idx, img) {
-      console.log('img.src', img.src, img)
       img.setAttribute('src', img.src)
       var imageSrc = img.getAttribute('src')
       if (!imageSrc) {
@@ -180,7 +158,6 @@ display: none;">
           img.setAttribute('src', img.getAttribute('data-actualsrc'))
         }
         if (img.getAttribute('_src') != null) {
-          console.log('use _src')
           img.setAttribute('src', img.getAttribute('_src'))
         }
       } else {
@@ -190,7 +167,6 @@ display: none;">
           }
         }
       }
-      console.log('after', img)
     })
 
     function getImageUrl(node) {
@@ -204,26 +180,37 @@ display: none;">
       return link
     }
 
-    console.log('acticle', $article[0].outerHTML)
-
-    console.log(
-      'markdownText',
+    const { marked } = require('marked')
+    let markdownArticleText =
       $('#hide_markdown_content')
         ?.text()
         .trim() || ''
+
+    //替换[postsbox post_id="1022"]
+    const reg = /\[postsbox post_id="(\d+)"\]/g
+    markdownArticleText = markdownArticleText.replace(
+      reg,
+      (match, p1, offset, string) => {
+        const url = `https://www.chengzz.com/${p1}.html`
+        const a = document.querySelectorAll(
+          '.article .article-postsbox .posts-mini-con a'
+        )
+        for (let i = 0; i < a.length; i++) {
+          if (a[i].href == url) {
+            const title = a[i].innerText
+            console.log('title', title)
+            console.log('a[i]', a[i])
+            return `[${title}](${url})`
+          }
+        }
+        return ''
+      }
     )
 
-    const { marked } = require('marked')
-    const markdownArticleText =
-      $('#hide_markdown_content')
-        ?.text()
-        .trim() || ''
     const markdownArticleHtml = marked(markdownArticleText)
     const div = document.createElement('div')
     div.innerHTML = markdownArticleHtml
     const newArticle = $(div)
-
-    console.log('newArticle', newArticle[0].outerHTML)
 
     //标签列表获取
     var tags = []
@@ -232,7 +219,6 @@ display: none;">
     var tagList = $article.find('a').filter(function() {
       return $(this).attr('data-type') == 'tag'
     })
-    console.log('linkTags tagList', tagList)
     for (var i = 0; i < tagList.length; i++) {
       var tag = {
         name: tagList[i].innerText,
@@ -240,7 +226,6 @@ display: none;">
       }
       tags.push(tag)
     }
-    console.log('linkTags', tags)
 
     var pageData = {
       // article: $article[0].outerHTML, //旧版解析上传
@@ -257,13 +242,6 @@ display: none;">
       linkTags: tags,
     }
 
-    console.log(
-      '',
-      $widgetPage,
-      $widgetPage[0],
-      ReaderArticleFinderJS.adoptableArticle(),
-      pageData
-    )
     $widgetPage[0].contentWindow.postMessage(JSON.stringify(pageData), '*')
   }
 
@@ -287,11 +265,8 @@ display: none;">
     var arcArticle = null
     try {
       arcArticle = getReadabilityObj()
-      console.log('adoptableArticle2', arcArticle)
-      // arcArticle = true;
-      console.log('adoptableArticle2', arcArticle)
     } catch (e) {
-      console.log('Readability.error', e)
+      console.error('Readability.error', e)
     }
     return arcArticle
   }
@@ -332,7 +307,6 @@ display: none;">
           title: document.title.replace(/ \- 诚哥博客$/, ''),
           rtl: false,
         }
-        console.log('', $widgetPage, $widgetPage[0], thePageData)
         $widgetPage[0].contentWindow.postMessage(
           JSON.stringify(thePageData),
           '*'
@@ -363,7 +337,6 @@ display: none;">
             title: document.title.replace(/ \- 诚哥博客$/, ''),
             rtl: false,
           }
-          console.log('', $widgetPage, $widgetPage[0], thePageData)
           $widgetPage[0].contentWindow.postMessage(
             JSON.stringify(thePageData),
             '*'
@@ -411,7 +384,6 @@ display: none;">
     sender,
     sendResponseA
   ) {
-    console.log('page.js revice', request)
     $widgetPage[0].contentWindow.postMessage(JSON.stringify(request), '*')
   })
 }
@@ -432,7 +404,7 @@ if (!isEditorPage) {
         window.open(chrome.runtime.getURL('templates.html'))
       }
     } catch (e) {
-      console.log('page listner', e)
+      console.error('page listner', e)
     }
   })
 }
@@ -460,9 +432,7 @@ if (
     if (window.frames['uchome-ifrHtmlEditor'] || window.e_iframe) {
       function extractPage(cacheData) {
         // resp.result.discuz_cache
-        console.log('extractPage', cacheData)
         if (document.querySelector('#subject')) {
-          console.log('set title')
           document.querySelector('#subject').value = cacheData.title
         } else {
           console.log('no title')
@@ -489,11 +459,11 @@ if (
         function(resp) {
           var data = JSON.parse(resp.result.discuz_cache)
           // alert(resp.result.discuz_cache)
-          console.log('getCache return', resp)
+          console.error('getCache return', resp)
           try {
             extractPage(data)
           } catch (e) {
-            console.log('extractPage.error', e)
+            console.error('extractPage.error', e)
           }
         }
       )

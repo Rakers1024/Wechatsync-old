@@ -134,10 +134,13 @@
             v-model="pageData.markdownArticle"
             ref="markdown"
             type="textarea"
-            :autosize="{ minRows: 300, maxRows: 2000 }"
+            :autosize="{ row: 100, rows: 100, minRows: 300, maxRows: 2000 }"
             @change="markdownChange"
-          ></el-input>
-          <div v-html="pageData.article" ref="viewport"></div>
+          >
+          </el-input>
+          <div class="articleEdit">
+            <div v-html="pageData.article" ref="viewport"></div>
+          </div>
         </div>
         <!-- iframe 读取当前浏览器插件下的index.html文件 -->
         <!-- <iframe
@@ -932,5 +935,8 @@ export default {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-gap: 20px;
+}
+.articleEdit {
+  max-width: 600px !important;
 }
 </style>
